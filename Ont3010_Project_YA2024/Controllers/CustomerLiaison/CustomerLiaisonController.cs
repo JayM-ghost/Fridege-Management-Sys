@@ -1,0 +1,60 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Ont3010_Project_YA2024.Controllers.Admin;
+using Ont3010_Project_YA2024.Data;
+
+namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
+{
+    [Authorize(Roles = "Customer Liaison")]
+    public class CustomerLiaisonController : BaseController
+    {
+        private readonly ApplicationDbContext _context;
+        private readonly ILogger<CustomerLiaisonController> _logger;
+        private readonly UserManager<IdentityUser> _userManager;
+
+        public CustomerLiaisonController(BusinessService businessService, ApplicationDbContext context, ILogger<CustomerLiaisonController> logger, UserManager<IdentityUser> userManager)
+             : base(businessService, context)
+        {
+            _logger = logger;
+            _userManager = userManager;
+            _context = context;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            await SetLayoutData();
+
+            // Fetch data for the dashboard
+            var totalCustomers = await _context.Customers.CountAsync();
+            var pendingAllocations = await _context.FridgeAllocations.CountAsync(fa => !fa.IsProcessed);
+
+            // Fetch fridge allocations and stock information
+            var fridgeAllocations = await _context.FridgeAllocations
+                .Include(fa => fa.Customer)
+                .Include(fa => fa.Fridge)
+                .OrderByDescending(fa => fa.AllocationDate)
+                .ToListAsync();
+
+            var fridgesInStock = await _context.Fridges
+                .Where(f => f.IsInStock && !f.IsScrapped && !f.IsDeleted)
+                .OrderBy(f => f.ModelType)
+                .ToListAsync();
+
+            var recentActivities = await _context.ProcessAllocations
+                .OrderByDescending(pa => pa.LastModifiedDate)
+                .Take(5)
+                .ToListAsync();
+
+            // Pass data to ViewData
+            ViewData["TotalCustomers"] = totalCustomers;
+            ViewData["PendingAllocations"] = pendingAllocations;
+            ViewData["FridgeAllocations"] = fridgeAllocations;
+            ViewData["FridgesInStock"] = fridgesInStock;
+            ViewData["RecentActivities"] = recentActivities;
+
+            return View();
+        }
+    }
+}

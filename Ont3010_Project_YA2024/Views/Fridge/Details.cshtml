@@ -1,0 +1,132 @@
+﻿@model Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge
+
+@{
+    ViewData["Title"] = "Fridge Details";
+    Layout = ViewData["Layout"] as string;
+}
+
+<h1 class="text-center custom-title">
+    <i class="fas fa-fridge"></i> @ViewData["Title"]
+</h1>
+
+<div class="container custom-container">
+    <h4 class="text-center">Fridge Information</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3 custom-dt">
+            @Html.DisplayNameFor(model => model.ModelType)
+        </dt>
+        <dd class="col-sm-9 custom-dd">
+            @Html.DisplayFor(model => model.ModelType)
+        </dd>
+        <dt class="col-sm-3 custom-dt">
+            @Html.DisplayNameFor(model => model.Condition)
+        </dt>
+        <dd class="col-sm-9 custom-dd">
+            @Html.DisplayFor(model => model.Condition)
+        </dd>
+        <dt class="col-sm-3 custom-dt">
+            @Html.DisplayNameFor(model => model.SerialNumber)
+        </dt>
+        <dd class="col-sm-9 custom-dd">
+            @Html.DisplayFor(model => model.SerialNumber)
+        </dd>
+        <dt class="col-sm-3 custom-dt">
+            @Html.DisplayNameFor(model => model.SupplierName)
+        </dt>
+        <dd class="col-sm-9 custom-dd">
+            @Html.DisplayFor(model => model.SupplierName)
+        </dd>
+        <dt class="col-sm-3 custom-dt">
+            @Html.DisplayNameFor(model => model.SupplierContact)
+        </dt>
+        <dd class="col-sm-9 custom-dd">
+            @Html.DisplayFor(model => model.SupplierContact)
+        </dd>
+        <dt class="col-sm-3 custom-dt">
+            @Html.DisplayNameFor(model => model.DeliveryDocumentation)
+        </dt>
+        <dd class="col-sm-9 custom-dd">
+            @if (Model.DeliveryDocumentation != null)
+            {
+                <a href="@Url.Action("PreviewFile", "Fridge", new { id = Model.FridgeId })">
+                    @Model.DeliveryDocumentationFileName
+                </a>
+
+            }
+            else
+            {
+                <span>No Document Available</span>
+            }
+        </dd>
+        <dt class="col-sm-3 custom-dt">
+            @Html.DisplayNameFor(model => model.Note)
+        </dt>
+        <dd class="col-sm-9 custom-dd">
+            @Html.DisplayFor(model => model.Note)
+        </dd>
+    </dl>
+</div>
+
+<div class="text-center custom-buttons mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.FridgeId" class="btn btn-success">
+        <i class="fas fa-edit"></i> Edit
+    </a>
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to List
+    </a>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        .custom-title {
+            color: #007bff;
+        }
+
+        .custom-container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .custom-dt {
+            font-weight: bold;
+        }
+
+        .custom-dd {
+            margin-bottom: 0.5rem;
+        }
+
+        .custom-download-link {
+            color: #28a745;
+        }
+
+        .custom-buttons .btn-warning {
+            background-color: #ffc107;
+            border-color: #ffc107;
+        }
+
+            .custom-buttons .btn-warning:hover {
+                background-color: #e0a800;
+                border-color: #d39e00;
+            }
+
+        .custom-buttons .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+
+            .custom-buttons .btn-secondary:hover {
+                background-color: #5a6268;
+                border-color: #545b62;
+            }
+
+        .mt-3 {
+            margin-top: 1rem;
+        }
+    </style>
+}

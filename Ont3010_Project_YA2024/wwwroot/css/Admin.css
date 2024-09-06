@@ -1,0 +1,203 @@
+﻿html {
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+body {
+    margin: 0;
+    background-color: #f4f4f4;
+    color: #333;
+    padding-bottom: 80px; /* Ensure space for the footer */
+    overflow-y: auto; /* Ensure vertical scroll bar appears if content overflows */
+}
+
+/* Navbar styling to match the footer */
+.navbar {
+    background-color: #042c31; /* Match the footer background color */
+    border-bottom: 2px solid #fff; /* Add the same border color as the footer */
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1); /* Add a shadow effect similar to the footer */
+    border-radius: 0; /* Remove any border-radius to match the footer */
+}
+
+/* Navbar link styling */
+.navbar-nav .nav-link {
+    color: #b2dfdb; /* Light Teal Color to match footer links */
+}
+
+    .navbar-nav .nav-link:hover {
+        color: #fff; /* Change the link color on hover */
+    }
+
+.navbar-brand {
+    color: #b2dfdb; /* Match the footer link color */
+}
+
+    .navbar-brand:hover {
+        color: #fff; /* Change the brand color on hover */
+    }
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+/* Logout Button */
+#logout {
+    color: white !important;
+}
+
+/* Login Button */
+#login {
+    color: white !important;
+}
+
+/* Manage Link */
+#manage {
+    color: white !important;
+}
+
+/* Sidebar styles */
+.sidebar {
+    position: absolute;
+    top: 81px;
+    left: 0;
+    bottom: 60px; /* Leave space for the footer */
+    width: 250px; /* Initial width */
+    background-color: #08505a;
+    border-right: 1px solid #ddd;
+    padding: 20px;
+    overflow-y: auto;
+    z-index: 999;
+    color: black;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Add shadow effect */
+    border-radius: 10px; /* Add rounded corners */
+    transition: width 0.3s ease; /* Add transition for smooth animation */
+}
+
+    .sidebar a {
+        color: white; /* Sidebar link color */
+        text-decoration: none; /* Remove underline */
+    }
+
+        .sidebar a:hover {
+            color: #b2dfdb; /* Change link color on hover */
+        }
+
+.collapsed {
+    width: 90px; /* Width when collapsed */
+}
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    color: white;
+    text-decoration: none;
+    margin-bottom: 20px; /* Add spacing between links */
+}
+
+    .sidebar .nav-link img {
+        width: 30px; /* Adjust icon width as needed */
+        margin-right: 10px; /* Add spacing between icon and text */
+    }
+
+    .sidebar .nav-link .text {
+        display: block; /* Ensure the text is a block element */
+        font-size: 0.875rem; /* Adjust the font size */
+        line-height: 1.2; /* Adjust the line height */
+        text-align: center; /* Center align the text */
+        max-width: 100%; /* Ensure text doesn't overflow */
+        overflow-wrap: break-word; /* Allow long words to break */
+        white-space: normal; /* Allow text to wrap normally */
+    }
+
+        .sidebar .nav-link .text span {
+            display: block; /* Ensure each word is on a new line */
+        }
+
+    .sidebar .nav-link:hover {
+        color: #b2dfdb; /* Change link color on hover */
+    }
+
+.sidebar.collapsed .nav-link .text {
+    display: none; /* Hide text */
+}
+
+.sidebar.collapsed .nav-link img {
+    display: block; /* Show icons */
+}
+
+.sidebar:not(.collapsed) .nav-link .text {
+    display: block; /* Show text as block for wrapping */
+}
+
+.sidebar:not(.collapsed) .nav-link img {
+    display: inline-block; /* Show icons */
+    vertical-align: middle; /* Align icons vertically with text */
+}
+
+
+.toggle-btn {
+    display: flex;
+    justify-content: center; /* Center align horizontally */
+    align-items: center; /* Center align vertically */
+    margin: 10px auto; /* Center align within the sidebar */
+    z-index: 1001; /* Ensure the toggle button is above the sidebar */
+}
+
+.main-content {
+    padding: 20px;
+    margin-left: 250px;
+    transition: margin-left 0.3s ease; /* Smooth transition for main content margin */
+}
+
+.footer {
+    background-color: #042c31; /* Footer background color */
+    color: #fff;
+    padding: 20px 0;
+    text-align: center;
+    position: fixed;
+    width: 100%;
+    bottom: 0;
+    height: 60px;
+    border-top: 2px solid #fff;
+    z-index: 1000;
+    box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.1); /* Add shadow effect */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+    .footer p {
+        margin: 0;
+        font-size: 0.875rem; /* Smaller text size for a more compact look */
+        color: #fff; /* Light Teal Color */
+    }
+
+    .footer a {
+        color: #b2dfdb; /* Light Teal Color */
+        text-decoration: none;
+    }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+@media (max-width: 576px) {
+    .footer {
+        height: auto; /* Allow height to grow for smaller screens */
+        padding: 10px 0; /* Reduce padding on smaller screens */
+    }
+
+        .footer .container {
+            padding: 10px; /* Adjust padding for smaller screens */
+        }
+}

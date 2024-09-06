@@ -1,0 +1,61 @@
+﻿@{
+    ViewData["Title"] = "About";
+}
+
+
+<div class="content-container">
+    <h1>@ViewData["Title"]</h1>
+
+    <p>Welcome to the Fridge Management System, a state-of-the-art solution designed to revolutionize the way beverage manufacturers manage their refrigeration needs. Our system provides a comprehensive platform for managing fridges, optimizing operational efficiency, and enhancing customer service.</p>
+
+    <h2>Overview</h2>
+    <p>In the dynamic world of beverage manufacturing, efficient fridge management is crucial to ensuring the proper storage and preservation of products. The Fridge Management System is engineered to streamline and modernize this process, offering a suite of functionalities that address key operational challenges. Our system is tailored to support various facets of fridge management, including customer interactions, inventory control, fault reporting, maintenance scheduling, and procurement.</p>
+
+    <h2>Key Functionalities</h2>
+    <ul>
+        <li><strong>Customer Management:</strong> Efficiently manage customer data, allocate fridges, and monitor their usage. The system facilitates seamless distribution and tracking of fridges, ensuring optimal customer satisfaction.</li>
+        <li><strong>Inventory Control:</strong> Keep a real-time view of fridge inventory levels. The system automatically adjusts stock levels as new fridges are delivered or old fridges are retired, and generates internal purchase requests when inventory is low.</li>
+        <li><strong>Fault Reporting:</strong> Streamline communication between customers and fault technicians. Customers can report faults, track status, and request repairs, while technicians can manage and prioritize fault reports for prompt resolution.</li>
+        <li><strong>Maintenance Scheduling:</strong> Enhance visibility into fridge maintenance activities. Technicians can schedule and manage maintenance visits, view detailed service histories, and ensure transparent communication with customers regarding upcoming maintenance.</li>
+        <li><strong>Procurement:</strong> Optimize procurement operations with a streamlined process for managing suppliers, processing purchase requests, and handling quotations and purchase orders. The system ensures timely and accurate order fulfillment.</li>
+    </ul>
+
+    <h2>Background</h2>
+    <p>Our beverage manufacturing company previously relied on manual methods for managing fridge-related activities, including customer interactions, inventory tracking, and fault reporting. This traditional approach posed challenges such as limited real-time insights, inefficient communication, and cumbersome documentation. The transition to our web-based Fridge Management System represents a significant leap forward, offering a more efficient, scalable, and technologically advanced solution.</p>
+
+    <h2>Subsystems Overview</h2>
+    <ul>
+        <li><strong>Administration:</strong> Core subsystem managing operational aspects, including physical locations, customers, fridges, suppliers, and employees. Ensures comprehensive oversight and management.</li>
+        <li><strong>Customer Management:</strong> Facilitates customer data management, fridge allocation, and inventory control, playing a crucial role in optimizing customer satisfaction and operational efficiency.</li>
+        <li><strong>Fridge Fault:</strong> Streamlines fault reporting and resolution, enabling effective communication between customers and technicians for prompt fault management.</li>
+        <li><strong>Fridge Maintenance:</strong> Manages maintenance activities, providing visibility into service histories and scheduling maintenance visits to ensure optimal fridge performance.</li>
+        <li><strong>Purchasing:</strong> Streamlines procurement operations, managing suppliers, purchase requests, and quotations to ensure efficient and accurate order fulfillment.</li>
+    </ul>
+
+    <p>We invite you to explore the capabilities of the Fridge Management System and experience a new standard in fridge management efficiency and customer service.</p>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <style>
+        .content-container {
+            background-color: rgba(0, 0, 0, 0.6); /* Semi-transparent black */
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 800px;
+            margin: auto;
+            color: white; /* Text color */
+        }
+
+        h1, h2 {
+            color: #ffffff; /* Ensure headings are white */
+        }
+
+        ul {
+            color: #ffffff; /* Ensure list items are white */
+        }
+    </style>
+}
