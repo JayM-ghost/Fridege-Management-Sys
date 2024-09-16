@@ -108,6 +108,8 @@ namespace Ont3010_Project_YA2024.Models.CustomerLiaison
         [Display(Name = "Is Deleted")]
         public bool IsDeleted { get; set; } = false;
 
+        public ICollection<FridgeAllocation> FridgeAllocations { get; set; }
         public ICollection<ProcessAllocation> ProcessAllocations { get; set; }
+       
     }
 }

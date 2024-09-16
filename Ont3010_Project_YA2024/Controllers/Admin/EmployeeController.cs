@@ -5,11 +5,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Models.admin;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace Ont3010_Project_YA2024.Controllers.Admin
 {
-   // [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Administrator")]
     public class EmployeeController : BaseController
     {
         private readonly ApplicationDbContext _context;
@@ -86,86 +87,94 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Employee employee, IFormFile profilePhoto)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                TempData["Error"] = "Please ensure all required fields are filled out correctly.";
+                // Check if email already exists
+                var existingEmployee = await _context.Employees
+                    .FirstOrDefaultAsync(e => e.Email == employee.Email && !e.IsDeleted);
+
+                if (existingEmployee != null)
+                {
+                    ModelState.AddModelError("Email", "An employee with this email address already exists.");
+                    TempData["Error"] = "Please ensure all required fields are filled out correctly.";
+                    await SetLayoutData();
+                    return View(employee);
+                }
+
+                try
+                {
+                    var generatedPassword = GenerateRandomPassword();
+                    var hireDate = DateTime.Now;
+
+                    var newEmployee = new Employee
+                    {
+                        FirstName = employee.FirstName,
+                        LastName = employee.LastName,
+                        Email = employee.Email,
+                        PhoneNumber = employee.PhoneNumber,
+                        DateOfHire = hireDate,
+                        Role = employee.Role,
+                        Title = employee.Title,
+                        Responsibility = employee.Responsibility,
+                        Password = generatedPassword,
+                        CreatedDate = DateTime.Now,
+                        CreatedBy = User.Identity.Name ?? "System",
+                        IsDeleted = false
+                    };
+
+                    if (profilePhoto != null && profilePhoto.Length > 0)
+                    {
+                        using (var memoryStream = new MemoryStream())
+                        {
+                            await profilePhoto.CopyToAsync(memoryStream);
+                            newEmployee.ProfilePhoto = memoryStream.ToArray();
+                        }
+                    }
+
+                    var identityUser = new IdentityUser
+                    {
+                        UserName = employee.Email,
+                        Email = employee.Email
+                    };
+
+                    var result = await _userManager.CreateAsync(identityUser, generatedPassword);
+
+                    if (result.Succeeded)
+                    {
+                        await _userManager.AddToRoleAsync(identityUser, employee.Role);
+
+                        _context.Employees.Add(newEmployee);
+                        await _context.SaveChangesAsync();
+
+                        TempData["generatedPassword"] = generatedPassword;
+                        TempData["created"] = "Employee created successfully!";
+                        return RedirectToAction(nameof(Index));
+                    }
+                    else
+                    {
+                        TempData["Error"] = "Error creating user: " + string.Join(", ", result.Errors.Select(e => e.Description));
+                        await SetLayoutData();
+                        return View(employee);
+                    }
+                }
+                catch (DbUpdateException dbEx)
+                {
+                    TempData["Error"] = $"A database error occurred while creating the employee: {dbEx.InnerException?.Message ?? dbEx.Message}";
+                }
+                catch (Exception ex)
+                {
+                    TempData["Error"] = $"An unexpected error occurred while creating the employee: {ex.Message}";
+                }
+
                 await SetLayoutData();
                 return View(employee);
             }
 
-            try
-            {
-                var generatedPassword = GenerateRandomPassword();
-                var hireDate = DateTime.Now;
-
-                // Create the new employee with the generated password
-                var newEmployee = new Employee
-                {
-                    FirstName = employee.FirstName,
-                    LastName = employee.LastName,
-                    Email = employee.Email,
-                    PhoneNumber = employee.PhoneNumber,
-                    DateOfHire = hireDate,
-                    Role = employee.Role,
-                    Title = employee.Title,
-                    Responsibility = employee.Responsibility,
-                    Password = generatedPassword,
-                    CreatedDate = DateTime.Now,
-                    CreatedBy = User.Identity.Name ?? "System",
-                    IsDeleted = false
-                };
-
-                // Handle optional profile photo upload
-                if (profilePhoto != null && profilePhoto.Length > 0)
-                {
-                    using (var memoryStream = new MemoryStream())
-                    {
-                        await profilePhoto.CopyToAsync(memoryStream);
-                        newEmployee.ProfilePhoto = memoryStream.ToArray(); // Store as byte array
-                    }
-                }
-
-                // Create the IdentityUser for the employee
-                var identityUser = new IdentityUser
-                {
-                    UserName = employee.Email,
-                    Email = employee.Email
-                };
-
-                var result = await _userManager.CreateAsync(identityUser, generatedPassword);
-
-                if (result.Succeeded)
-                {
-                    await _userManager.AddToRoleAsync(identityUser, employee.Role);
-
-                    _context.Employees.Add(newEmployee);
-                    await _context.SaveChangesAsync();
-
-                    TempData["generatedPassword"] = generatedPassword;
-                    TempData["created"] = "Employee created successfully!";
-                    return RedirectToAction(nameof(Index));
-                }
-                else
-                {
-                    TempData["Error"] = "Error creating user: " + string.Join(", ", result.Errors.Select(e => e.Description));
-                    await SetLayoutData();
-                    return View(employee);
-                }
-            }
-            catch (DbUpdateException dbEx)
-            {
-                TempData["Error"] = $"A database error occurred while creating the employee: {dbEx.InnerException?.Message ?? dbEx.Message}";
-                // Log the detailed error (dbEx) for further analysis
-            }
-            catch (Exception ex)
-            {
-                TempData["Error"] = $"An unexpected error occurred while creating the employee: {ex.Message}";
-                // Log the detailed error (ex) for further analysis
-            }
-
+            TempData["Error"] = "Please ensure all required fields are filled out correctly.";
             await SetLayoutData();
             return View(employee);
         }
+
 
 
 
@@ -381,18 +390,34 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
         private string GenerateRandomPassword()
         {
-            const int passwordLength = 12;
-            const string validChars = "ABCDEFGHJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*?_-";
-            StringBuilder password = new StringBuilder();
-            Random random = new Random();
-
-            while (password.Length < passwordLength)
+            try
             {
-                password.Append(validChars[random.Next(validChars.Length)]);
-            }
+                const int passwordLength = 12;
+                const string validChars = "ABCDEFGHJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*?_-";
+                var password = new StringBuilder();
+                using (var rng = new RNGCryptoServiceProvider())
+                {
+                    var randomBytes = new byte[passwordLength];
+                    rng.GetBytes(randomBytes);
 
-            return password.ToString();
+                    for (int i = 0; i < passwordLength; i++)
+                    {
+                        // Map each byte to a valid character
+                        int index = randomBytes[i] % validChars.Length;
+                        password.Append(validChars[index]);
+                    }
+                }
+
+                return password.ToString();
+            }
+            catch (Exception ex)
+            {
+                // Log the exception
+                // Example: _logger.LogError(ex, "Error generating random password.");
+                throw new InvalidOperationException("An error occurred while generating the password.", ex);
+            }
         }
+
 
         private bool EmployeeExists(int id)
         {

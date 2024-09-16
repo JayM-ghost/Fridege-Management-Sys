@@ -1,4 +1,5 @@
-﻿using Ont3010_Project_YA2024.Models.InventoryLiaison;
+﻿using Microsoft.DotNet.Scaffolding.Shared.Project;
+using Ont3010_Project_YA2024.Models.InventoryLiaison;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -10,14 +11,14 @@ namespace Ont3010_Project_YA2024.Models.CustomerLiaison
         public int FridgeAllocationId { get; set; }
 
         [Required(ErrorMessage = "Customer is required.")]
-        [ForeignKey("Customer")]
-        [Display(Name = "Customer")]
-        public int CustomerId { get; set; }
+        public int CustomerId { get; set; }  // No need for ForeignKey attribute, convention handles this.
 
         [Required(ErrorMessage = "Fridge is required.")]
-        [ForeignKey("Fridge")]
-        [Display(Name = "Fridge")]
-        public int FridgeId { get; set; }
+        public int FridgeId { get; set; }  // Convention handles this key relation.
+
+        [Display(Name = "Fridge Serial Number")]
+
+        public string? SerialNumber { get; set; }
 
         [Required(ErrorMessage = "Allocation Date is required.")]
         [Display(Name = "Allocation Date")]
@@ -35,13 +36,12 @@ namespace Ont3010_Project_YA2024.Models.CustomerLiaison
         [Display(Name = "Quantity")]
         public int Quantity { get; set; }
 
-
-
         [StringLength(500, ErrorMessage = "Special Instructions cannot exceed 500 characters.")]
         [Display(Name = "Special Instructions")]
         public string SpecialInstructions { get; set; }
 
-        public bool IsProcessed { get; set; } = false;
+        public bool IsProcessed { get; set; } = false; // This is fine here, or you can initialize in the constructor.
+
         [Required]
         [Display(Name = "Created Date")]
         [DataType(DataType.Date)]
@@ -50,8 +50,9 @@ namespace Ont3010_Project_YA2024.Models.CustomerLiaison
         [Required]
         [Display(Name = "Created By")]
         public string CreatedBy { get; set; }
-       
+
         public Customer Customer { get; set; }
+
         public Fridge Fridge { get; set; }
 
         public virtual ICollection<ProcessAllocation> ProcessAllocations { get; set; }
@@ -67,6 +68,5 @@ namespace Ont3010_Project_YA2024.Models.CustomerLiaison
             }
             return ValidationResult.Success;
         }
-
     }
 }

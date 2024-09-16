@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Controllers.CustomerLiaison;
+using Ont3010_Project_YA2024.Models.InventoryLiaison; 
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Models;
 
 namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 {
@@ -25,32 +27,54 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         public async Task<IActionResult> Index()
         {
             await SetLayoutData();
+
             // Get the UserID from the current user
             var userId = _userManager.GetUserId(User);
 
-            // Fetch the user from the UserManager
+            // Fetch user and employee details
             var user = await _userManager.FindByIdAsync(userId);
-
-            if (user == null)
-            {
-                // Handle the case where the user is not found
-                return NotFound();
-            }
-
-            // Retrieve FirstName and LastName properties from Employee model (you need to fetch the Employee entity from the database)
-            var employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
+            var employee = user != null ? await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email) : null;
 
             if (employee == null)
             {
-                // Handle the case where the employee is not found
+                // Log and handle error if employee is not found
+                _logger.LogError("Employee not found for user {UserId}", userId);
                 return NotFound();
             }
 
-            // Pass the FirstName and LastName to the ViewData dictionary
-            ViewData["FirstName"] = employee.FirstName;
-            ViewData["LastName"] = employee.LastName;
+            // Retrieve dashboard data
+            var totalFridges = await _context.Fridges.CountAsync(f => !f.IsDeleted);
+            var fridgesInStock = await _context.Fridges.CountAsync(f => f.IsInStock && !_context.ScrappedFridges.Any(sf => sf.FridgeId == f.FridgeId));
+            var fridgesScrapped = await _context.ScrappedFridges.CountAsync();
+            var totalPurchaseRequests = await _context.PurchaseRequests.CountAsync();
+            var approvedRequests = await _context.PurchaseRequests.CountAsync(r => r.Status == RequestStatus.Approved);
+            var pendingRequests = await _context.PurchaseRequests.CountAsync(r => r.Status == RequestStatus.Pending);
+            var processedAllocations = await _context.FridgeAllocations.CountAsync(a => a.IsProcessed);
+            var pendingAllocations = await _context.FridgeAllocations.CountAsync(a => !a.IsProcessed);
 
-            return View();
+            var dashboardViewModel = new DashboardViewModel
+            {
+                FirstName = employee.FirstName,
+                LastName = employee.LastName,
+                TotalFridges = totalFridges,
+                FridgesInStock = fridgesInStock,
+                FridgesScrapped = fridgesScrapped,
+                TotalPurchaseRequests = totalPurchaseRequests,
+                ApprovedRequests = approvedRequests,
+                PendingRequests = pendingRequests,
+                ProcessedAllocations = processedAllocations,
+                PendingAllocations = pendingAllocations,
+                LastUpdated = DateTime.Now,
+                PurchaseRequests = await _context.PurchaseRequests.ToListAsync(),
+                FridgeAllocations = await _context.FridgeAllocations.ToListAsync()
+
+            };
+
+            ViewBag.ShowPendingAllocationsAlert = pendingAllocations > 0;
+
+            return View(dashboardViewModel);
         }
+
+
     }
 }

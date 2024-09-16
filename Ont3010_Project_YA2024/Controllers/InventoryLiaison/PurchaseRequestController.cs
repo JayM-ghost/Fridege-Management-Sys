@@ -35,7 +35,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             {
                 return NotFound();
             }
-
+            await SetLayoutData();
             var purchaseRequest = await _context.PurchaseRequests
                 .Include(p => p.Fridge) // Include the Fridge navigation property
                 .FirstOrDefaultAsync(m => m.PurchaseRequestId == id);

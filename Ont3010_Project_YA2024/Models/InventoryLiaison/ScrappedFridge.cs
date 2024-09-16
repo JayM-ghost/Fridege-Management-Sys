@@ -14,6 +14,11 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         [ForeignKey(nameof(Fridge))]
         public int FridgeId { get; set; }
 
+     
+        [Display(Name = "Fridge Serial Number")]
+        public string? FridgeSerialNumber { get; set; }  // Nullable string
+
+
         [Required(ErrorMessage = "Scrap Date is required.")]
         [Display(Name = "Scrap Date")]
         [DataType(DataType.Date, ErrorMessage = "Invalid date format.")]
@@ -39,7 +44,7 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         public DateTime? UpdatedDate { get; set; }
 
         [Display(Name = "Updated By")]
-        public string UpdatedBy { get; set; }
+        public string? UpdatedBy { get; set; }
 
         // Navigation property
         public virtual Fridge Fridge { get; set; }

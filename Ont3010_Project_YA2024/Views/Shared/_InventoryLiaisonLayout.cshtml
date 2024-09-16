@@ -7,6 +7,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Admin dashboard for managing fridge allocations and inventory.">
+    <meta name="author" content="Aphelele Marwarwa">
     <title>@ViewData["Title"] -  @ViewBag.BusinessName</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/Admin.css" asp-append-version="true" />
@@ -81,8 +83,8 @@
                             <span class="text">Manage Purchase Request</span>
                         </a>
                     </li>
-                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/Department/Index") ? "active" : "")">
-                        <a class="nav-link" asp-area="" asp-controller="Department" asp-action="Index">
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/InventoryLiaisonReport/Index") ? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="InventoryLiaisonReport" asp-action="Index">
                             <!-- Reporting and Analytics icon -->
                             <img src="~/images/adminIcons/Report.png" width="30" height="30" alt="Reporting and Analytics" />
                             <span class="text">Reporting and Analytics</span>
@@ -114,9 +116,7 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
-
     <script>
-
         $(document).ready(function () {
             // Function to handle click events on nav links
             $('.nav-link').click(function () {
@@ -143,10 +143,14 @@
                 // Remove 'active' class from all nav items
                 $('.nav-item').removeClass('active');
 
-                // Set 'active' class based on current URL
+                // Set 'active' class based on exact URL match
                 $('.nav-item').each(function () {
                     var href = $(this).find('.nav-link').attr('href');
-                    if (currentUrl.startsWith(href)) {
+
+                    // Ensure href is properly formatted for comparison
+                    var linkPath = new URL(href, window.location.origin).pathname;
+
+                    if (currentUrl === linkPath) {
                         $(this).addClass('active');
                     }
                 });

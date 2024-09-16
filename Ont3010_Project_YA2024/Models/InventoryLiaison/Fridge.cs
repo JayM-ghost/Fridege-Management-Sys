@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Ont3010_Project_YA2024.Models.CustomerLiaison;
+using System.ComponentModel.DataAnnotations;
 
 namespace Ont3010_Project_YA2024.Models.InventoryLiaison
 {
@@ -8,16 +9,30 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         [Key]
         public int FridgeId { get; set; }
 
+        
         [Required(ErrorMessage = "Fridge Model/Type is required.")]
         [StringLength(100, ErrorMessage = "Model/Type cannot be longer than 100 characters.")]
         [Display(Name = "Fridge Model/Type")]
         public string ModelType { get; set; } // Model or type of the fridge
+
+        [Required(ErrorMessage = "Door Type is required.")]
+        [StringLength(100)]
+        public string DoorType { get; set; } 
+
+        [Required(ErrorMessage = "Size is required.")]
+        [StringLength(100)]
+        public string Size { get; set; } 
+
+        [Required(ErrorMessage = "Capacity is required.")]
+        [StringLength(50)]
+        public string Capacity { get; set; } 
 
         [Required(ErrorMessage = "Condition is required.")]
         [StringLength(50, ErrorMessage = "Condition cannot be longer than 50 characters.")]
         [Display(Name = "Condition")]
         public string Condition { get; set; }
 
+        
         [Required(ErrorMessage = "Serial Number is required.")]
         [StringLength(50, ErrorMessage = "Serial Number cannot be longer than 50 characters.")]
         [Display(Name = "Serial Number")]
@@ -87,6 +102,9 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         public DateTime? LastModifiedDate { get; set; }
 
         // Navigation property
-        public ICollection<ScrappedFridge>? ScrappedFridges { get; set; }
+        public ICollection<FridgeAllocation> FridgeAllocations { get; set; }
+        public ICollection<ProcessAllocation> ProcessAllocations { get; set; }
+        public ICollection<PurchaseRequest> PurchaseRequests { get; set; }
+        public ICollection<ScrappedFridge> ScrappedFridges { get; set; }
     }
 }

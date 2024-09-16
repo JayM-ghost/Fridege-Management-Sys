@@ -22,7 +22,7 @@
                 <tr>
                     <th>Fridge Allocation ID</th>
                     <th>Customer</th>
-                    <th>Fridge Type</th>
+                
                     <th>Allocation Date</th>
                     <th>Duration (Months)</th>
                     <th>Quantity</th>
@@ -36,7 +36,7 @@
                     <tr>
                         <td>@item.FridgeAllocationId</td>
                         <td>@item.Customer.FirstName @item.Customer.LastName</td>  <!-- Display the customer's full name -->
-                        <td>@item.Fridge.ModelType</td>  <!-- Display the type of fridge -->
+               
                         <td>@item.AllocationDate.ToString("d")</td>
                         <td>@item.Duration</td>
                         <td>@item.Quantity</td>

@@ -16,11 +16,36 @@
         <h5 class="text-center">Are you sure you want to delete this item?</h5>
     </div>
     <dl class="row">
+        @if (Model.FridgeImage != null)
+        {
+            <div class="form-group">
+                <img src="data:image/png;base64,@Convert.ToBase64String(Model.FridgeImage)" alt="Fridge Image" width="200" />
+            </div>
+        }
+
         <dt class="col-sm-3 custom-dt">
             @Html.DisplayNameFor(model => model.ModelType)
         </dt>
         <dd class="col-sm-9 custom-dd">
             @Html.DisplayFor(model => model.ModelType)
+        </dd>
+        <dt class="col-sm-3 custom-dt">
+            @Html.DisplayNameFor(model => model.DoorType)
+        </dt>
+        <dd class="col-sm-9 custom-dd">
+            @Html.DisplayFor(model => model.DoorType)
+        </dd>
+        <dt class="col-sm-3 custom-dt">
+            @Html.DisplayNameFor(model => model.Size)
+        </dt>
+        <dd class="col-sm-9 custom-dd">
+            @Html.DisplayFor(model => model.Size)
+        </dd>
+        <dt class="col-sm-3 custom-dt">
+            @Html.DisplayNameFor(model => model.Capacity)
+        </dt>
+        <dd class="col-sm-9 custom-dd">
+            @Html.DisplayFor(model => model.Capacity)
         </dd>
         <dt class="col-sm-3 custom-dt">
             @Html.DisplayNameFor(model => model.Condition)
@@ -50,15 +75,15 @@
             @Html.DisplayNameFor(model => model.DeliveryDocumentation)
         </dt>
         <dd class="col-sm-9 custom-dd">
-            @if (Model.DeliveryDocumentation != null && Model.DeliveryDocumentation.Length > 0)
+            @if (Model.DeliveryDocumentation != null)
             {
-                <a href="@Url.Action("PreviewFile", "Fridge", new { id = Model.FridgeId })">
+                <a href="@Url.Action("PreviewFile", "Fridge", new { id = Model.FridgeId, serialNumber = Model.SerialNumber })">
                     @Model.DeliveryDocumentationFileName
                 </a>
             }
             else
             {
-                <span>No Document Uploaded</span>
+                <span>No Document Available</span>
             }
         </dd>
         <dt class="col-sm-3 custom-dt">
@@ -72,6 +97,7 @@
 
 <form asp-action="Delete" method="post" class="text-center custom-buttons mt-3">
     <input type="hidden" asp-for="FridgeId" />
+    <input type="hidden" asp-for="SerialNumber" />
     <button type="submit" class="btn btn-danger">
         <i class="fas fa-trash-alt"></i> Delete
     </button>

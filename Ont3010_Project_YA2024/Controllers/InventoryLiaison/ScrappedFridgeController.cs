@@ -20,6 +20,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         }
 
         // GET: ScrappedFridge
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             await SetLayoutData();
@@ -28,9 +29,10 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         }
 
         // GET: ScrappedFridge/Create
+        [HttpGet]
         public async Task<IActionResult> Create()
         {
-            ViewData["FridgeId"] = new SelectList(_context.Fridges.Where(f => !f.IsScrapped), "FridgeId", "ModelType");
+            ViewData["FridgeId"] = new SelectList(_context.Fridges.Where(f => !f.IsScrapped), "FridgeId", "SerialNumber");
             await SetLayoutData();
             return View();
         }
@@ -42,7 +44,10 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         {
             if (!ModelState.IsValid)
             {
-                var fridge = await _context.Fridges.FindAsync(scrappedFridge.FridgeId);
+                // Check only by FridgeId
+                var fridge = await _context.Fridges
+                    .SingleOrDefaultAsync(f => f.FridgeId == scrappedFridge.FridgeId);
+
                 if (fridge != null)
                 {
                     // Update the Fridge to indicate it's scrapped
@@ -54,15 +59,16 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                     scrappedFridge.ScrapDate = DateTime.Now;
                     _context.ScrappedFridges.Add(scrappedFridge);
 
-                    await SetLayoutData();
                     await _context.SaveChangesAsync();
                     return RedirectToAction(nameof(Index));
                 }
+
                 ModelState.AddModelError("", "Fridge not found.");
             }
 
-            ViewData["FridgeId"] = new SelectList(_context.Fridges.Where(f => !f.IsScrapped), "FridgeId", "ModelType", scrappedFridge.FridgeId);
+            ViewData["FridgeId"] = new SelectList(_context.Fridges.Where(f => !f.IsScrapped), "FridgeId", "SerialNumber", scrappedFridge.FridgeId);
             return View(scrappedFridge);
         }
+
     }
 }

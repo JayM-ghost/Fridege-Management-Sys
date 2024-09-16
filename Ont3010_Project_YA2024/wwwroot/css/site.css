@@ -1,7 +1,8 @@
-html {
-    font-size: 14px;
-    position: relative;
-    min-height: 100%;
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  
 }
 
 @media (min-width: 768px) {
@@ -11,19 +12,21 @@ html {
 }
 
 body {
-    margin: 0;
-    background-color: #f4f4f4;
-    color: #333;
-    padding-bottom: 80px; /* Ensure space for the footer */
-    overflow-y: auto; /* Ensure vertical scroll bar appears if content overflows */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* Ensure the body takes full viewport height */
 }
 
 /* Navbar styling to match the footer */
 .navbar {
-    background-color: #042c31; /* Match the footer background color */
-    border-bottom: 2px solid #fff; /* Add the same border color as the footer */
-    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1); /* Add a shadow effect similar to the footer */
-    border-radius: 0; /* Remove any border-radius to match the footer */
+    background-color: #042c31;
+    border-bottom: 2px solid #fff;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000; /* Ensure it is above other content */
 }
 
 /* Navbar link styling */
@@ -47,17 +50,28 @@ body {
     box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
+/* Main content area */
+.main-content {
+    margin-left: 250px; /* Width of the sidebar */
+    margin-top: 56px; /* Height of the navbar */
+    margin-bottom: 56px; /* Ensure space for the footer */
+    padding: 20px;
+    flex: 1; /* Allow the main content to expand */
+    overflow-y: auto; /* Enable scrolling within the main content */
+    scrollbar-width: none;
+}
+
+/* Footer styling */
 .footer {
-    background-color: #042c31; /* Footer background color */
+    background-color: #042c31;
     color: #fff;
-    padding: 20px 0;
+    padding: 10px 0; /* Reduce padding to make footer smaller */
     text-align: center;
-    position: relative; /* Changed to relative to avoid overlap */
-    width: 100%;
-    bottom: 0;
-    height: 80px; /* Adjusted height */
     border-top: 2px solid #fff;
-    box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.1); /* Add shadow effect */
+    box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    flex-shrink: 0; /* Prevent footer from shrinking */
+    height: 50px; /* Set a fixed height for the footer */
 }
 
     .footer .container {
@@ -81,6 +95,7 @@ body {
             text-decoration: underline;
         }
 
+/* Media query for responsiveness */
 @media (max-width: 576px) {
     .footer {
         height: auto; /* Allow height to grow for smaller screens */
@@ -91,5 +106,3 @@ body {
             padding: 10px; /* Adjust padding for smaller screens */
         }
 }
-
-

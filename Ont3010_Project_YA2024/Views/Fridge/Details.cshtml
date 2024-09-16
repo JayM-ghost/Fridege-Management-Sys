@@ -8,16 +8,42 @@
 <h1 class="text-center custom-title">
     <i class="fas fa-fridge"></i> @ViewData["Title"]
 </h1>
-
+<input type="hidden" asp-for="FridgeId" />
+<input type="hidden" asp-for="SerialNumber" />
 <div class="container custom-container">
     <h4 class="text-center">Fridge Information</h4>
     <hr />
     <dl class="row">
+        @if (Model.FridgeImage != null)
+        {
+            <div class="form-group">
+                <img src="data:image/png;base64,@Convert.ToBase64String(Model.FridgeImage)" alt="Fridge Image" width="200" />
+            </div>
+        }
+
         <dt class="col-sm-3 custom-dt">
             @Html.DisplayNameFor(model => model.ModelType)
         </dt>
         <dd class="col-sm-9 custom-dd">
             @Html.DisplayFor(model => model.ModelType)
+        </dd>
+        <dt class="col-sm-3 custom-dt">
+            @Html.DisplayNameFor(model => model.DoorType)
+        </dt>
+        <dd class="col-sm-9 custom-dd">
+            @Html.DisplayFor(model => model.DoorType)
+        </dd>
+        <dt class="col-sm-3 custom-dt">
+            @Html.DisplayNameFor(model => model.Size)
+        </dt>
+        <dd class="col-sm-9 custom-dd">
+            @Html.DisplayFor(model => model.Size)
+        </dd>
+        <dt class="col-sm-3 custom-dt">
+            @Html.DisplayNameFor(model => model.Capacity)
+        </dt>
+        <dd class="col-sm-9 custom-dd">
+            @Html.DisplayFor(model => model.Capacity)
         </dd>
         <dt class="col-sm-3 custom-dt">
             @Html.DisplayNameFor(model => model.Condition)
@@ -49,16 +75,16 @@
         <dd class="col-sm-9 custom-dd">
             @if (Model.DeliveryDocumentation != null)
             {
-                <a href="@Url.Action("PreviewFile", "Fridge", new { id = Model.FridgeId })">
+                <a href="@Url.Action("PreviewFile", "Fridge", new { id = Model.FridgeId, serialNumber = Model.SerialNumber })">
                     @Model.DeliveryDocumentationFileName
                 </a>
-
             }
             else
             {
                 <span>No Document Available</span>
             }
         </dd>
+
         <dt class="col-sm-3 custom-dt">
             @Html.DisplayNameFor(model => model.Note)
         </dt>
@@ -69,7 +95,7 @@
 </div>
 
 <div class="text-center custom-buttons mt-3">
-    <a asp-action="Edit" asp-route-id="@Model.FridgeId" class="btn btn-success">
+    <a asp-action="Edit" asp-route-id="@Model.FridgeId" asp-route-serialNumber="@Model.SerialNumber" class="btn btn-success">
         <i class="fas fa-edit"></i> Edit
     </a>
     <a asp-action="Index" class="btn btn-secondary">

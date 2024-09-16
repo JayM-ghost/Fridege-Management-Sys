@@ -26,11 +26,26 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
         {
             await SetLayoutData();
 
+            // Get the UserID from the current user
+            var userId = _userManager.GetUserId(User);
+
+            // Fetch user and employee details
+            var user = await _userManager.FindByIdAsync(userId);
+            var employee = user != null ? await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email) : null;
+
+            if (employee == null)
+            {
+                // Log and handle error if employee is not found
+                _logger.LogError("Employee not found for user {UserId}", userId);
+                return NotFound();
+            }
+            ViewData["FirstName"] = employee.FirstName;
+            ViewData["LastName"] = employee.LastName;
             // Fetch data for the dashboard
             var totalCustomers = await _context.Customers.CountAsync();
             var pendingAllocations = await _context.FridgeAllocations.CountAsync(fa => !fa.IsProcessed);
+            var totalFridges = await GetTotalFridges();
 
-            // Fetch fridge allocations and stock information
             var fridgeAllocations = await _context.FridgeAllocations
                 .Include(fa => fa.Customer)
                 .Include(fa => fa.Fridge)
@@ -50,11 +65,31 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
             // Pass data to ViewData
             ViewData["TotalCustomers"] = totalCustomers;
             ViewData["PendingAllocations"] = pendingAllocations;
+            ViewData["TotalFridges"] = totalFridges;
             ViewData["FridgeAllocations"] = fridgeAllocations;
             ViewData["FridgesInStock"] = fridgesInStock;
             ViewData["RecentActivities"] = recentActivities;
 
+            // Additional data for chart
+            var totalAllocated = fridgeAllocations.Count(fa => fa.IsProcessed);
+            var totalPending = pendingAllocations;
+            var totalInStock = fridgesInStock.Count;
+
+            ViewData["TotalAllocated"] = totalAllocated;
+            ViewData["TotalPending"] = totalPending;
+            ViewData["TotalInStock"] = totalInStock;
+
+            _logger.LogInformation("FridgeAllocations: {FridgeAllocationsCount}", fridgeAllocations.Count);
+
             return View();
+        }
+
+
+        private async Task<int> GetTotalFridges()
+        {
+            return await _context.Fridges
+                .Where(f => !f.IsScrapped && !f.IsDeleted)
+                .CountAsync();
         }
     }
 }

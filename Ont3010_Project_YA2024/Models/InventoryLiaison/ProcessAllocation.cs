@@ -12,7 +12,6 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
 
         [Required]
         [Display(Name = "Fridge Allocation ID")]
-        [ForeignKey(nameof(FridgeAllocation))]
         public int FridgeAllocationId { get; set; }
 
         [Required]
@@ -24,7 +23,10 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         [Display(Name = "Fridge ID")]
         [ForeignKey(nameof(Fridge))]
         public int FridgeId { get; set; }
-
+       
+        [Required]
+        [Display(Name = "Fridge Serial Number")]
+        public string SerialNumber { get; set; }
         [Required]
         [Display(Name = "Delivery/Pickup Date")]
         public DateTime DeliveryPickupDate { get; set; }

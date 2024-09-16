@@ -46,13 +46,10 @@
 <table class="table table-striped table-hover">
     <thead>
         <tr>
+            <th>Image</th>
             <th>Model/Type</th>
             <th>Condition</th>
             <th>SerialNumber</th>
-            <th>Supplier Name</th>
-            <th>Supplier Contact</th>
-            <th>Delivery Documentation</th>
-            <th>Notes</th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -60,35 +57,31 @@
         @foreach (var fridge in Model)
         {
             <tr>
-                <td>@fridge.ModelType</td>
-                <td>@fridge.Condition</td>
-                <td>@fridge.SerialNumber</td>
-                <td>@fridge.SupplierName</td>
-                <td>@fridge.SupplierContact</td>
                 <td>
-                    @if (fridge.DeliveryDocumentation != null && fridge.DeliveryDocumentationFileName != null)
+                    @if (fridge.FridgeImage != null)
                     {
-                        <a asp-action="DownloadFile" asp-route-id="@fridge.FridgeId" asp-route-fileName="@fridge.DeliveryDocumentationFileName">
-                            @fridge.DeliveryDocumentationFileName
-                        </a>
+                        <img src="data:image/png;base64,@Convert.ToBase64String(fridge.FridgeImage)" alt="Fridge Image" width="100" />
                     }
                     else
                     {
-                        <span>No file uploaded</span>
+                        <span>No Image Available</span>
                     }
                 </td>
-                <td>@fridge.Note</td>
+                <td>@fridge.ModelType</td>
+                <td>@fridge.Condition</td>
+                <td>@fridge.SerialNumber</td>
                 <td>
-                    <a asp-action="Edit" asp-route-id="@fridge.FridgeId" class="btn btn-primary  btn-sm">
+                    <a asp-action="Edit" asp-route-id="@fridge.FridgeId" asp-route-serialNumber="@fridge.SerialNumber" class="btn btn-primary btn-sm">
                         <i class="fas fa-edit"></i> Edit
                     </a>
-                    <a asp-action="Details" asp-route-id="@fridge.FridgeId" class="btn btn-success btn-sm">
+                    <a asp-action="Details" asp-route-id="@fridge.FridgeId" asp-route-serialNumber="@fridge.SerialNumber" class="btn btn-success btn-sm">
                         <i class="fas fa-info-circle"></i> Details
                     </a>
-                    <a asp-action="Delete" asp-route-id="@fridge.FridgeId" class="btn btn-danger  btn-sm">
+                    <a asp-action="Delete" asp-route-id="@fridge.FridgeId" asp-route-serialNumber="@fridge.SerialNumber" class="btn btn-danger btn-sm">
                         <i class="fas fa-trash"></i> Delete
                     </a>
                 </td>
+
             </tr>
         }
     </tbody>

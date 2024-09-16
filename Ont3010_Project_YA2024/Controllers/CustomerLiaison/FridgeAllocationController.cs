@@ -23,23 +23,33 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
         // GET: FridgeAllocation/Create
         public async Task<IActionResult> Create()
         {
-            // Fetch customers and fridges from the database
             var customers = await _context.Customers
                 .Where(c => !c.IsDeleted && !_context.FridgeAllocations.Any(fa => fa.CustomerId == c.CustomerId))
                 .ToListAsync();
 
-            // Filter fridges that are not scrapped, not deleted, not allocated, and in stock
             var fridges = await _context.Fridges
                 .Where(f => !f.IsScrapped && !f.IsDeleted && !f.IsAllocated && f.IsInStock)
                 .ToListAsync();
 
-            // Create SelectLists for the dropdowns
+            if (!customers.Any())
+            {
+                ModelState.AddModelError("", "No customers available for fridge allocation.");
+            }
+
+            if (!fridges.Any())
+            {
+                ModelState.AddModelError("", "No fridges available for allocation.");
+            }
+
             ViewBag.CustomerId = new SelectList(customers, "CustomerId", "FirstName");
-            ViewBag.FridgeId = new SelectList(fridges, "FridgeId", "ModelType");
+            ViewBag.FridgeId = new SelectList(fridges, "FridgeId", "SerialNumber");
 
             await SetLayoutData();
             return View();
         }
+
+
+
 
 
         // POST: FridgeAllocation/Create
@@ -47,40 +57,47 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(FridgeAllocation fridgeAllocation)
         {
-            if (!ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                var fridge = await _context.Fridges.FindAsync(fridgeAllocation.FridgeId);
-                if (fridge == null || fridge.IsScrapped)
-                {
-                    // Add error message if fridge is scrapped or not found
-                    ModelState.AddModelError("", "Fridge is either scrapped or does not exist.");
-                }
-                else
-                {
-                    // Set the AllocationDate to the current date and add the allocation to the context
-                    fridgeAllocation.AllocationDate = DateTime.Now;
-                    fridgeAllocation.IsProcessed = false; // Ensure that IsProcessed is false
-                    fridgeAllocation.CreatedDate = DateTime.Now;
-                    fridgeAllocation.CreatedBy = User.Identity.Name;
+                var customers = await _context.Customers
+                    .Where(c => !c.IsDeleted && !_context.FridgeAllocations.Any(fa => fa.CustomerId == c.CustomerId))
+                    .ToListAsync();
 
-                    _context.FridgeAllocations.Add(fridgeAllocation);
+                var fridges = await _context.Fridges
+                    .Where(f => !f.IsScrapped && !f.IsDeleted && !f.IsAllocated && f.IsInStock)
+                    .ToListAsync();
 
-                    // Mark the fridge as allocated
-                    fridge.IsAllocated = true;
-                    _context.Fridges.Update(fridge);
+                ViewBag.CustomerId = new SelectList(customers, "CustomerId", "FirstName", fridgeAllocation.CustomerId);
+                ViewBag.FridgeId = new SelectList(fridges, "FridgeId", "SerialNumber", fridgeAllocation.FridgeId);
 
-                    await _context.SaveChangesAsync();
-                    TempData["created"] = "Fridge Allocation created successfully!";
-                    return RedirectToAction(nameof(Index));
-                }
+                await SetLayoutData();
+                return View(fridgeAllocation);
             }
 
-            // Repopulate the dropdowns if the model state is invalid
-            ViewData["CustomerId"] = new SelectList(await _context.Customers.ToListAsync(), "CustomerId", "FirstName", fridgeAllocation.CustomerId);
-            ViewData["FridgeId"] = new SelectList(await _context.Fridges.Where(f => !f.IsScrapped).ToListAsync(), "FridgeId", "ModelType", fridgeAllocation.FridgeId);
-            await SetLayoutData();
-            return View(fridgeAllocation);
+            var fridge = await _context.Fridges
+                .SingleOrDefaultAsync(f => f.FridgeId == fridgeAllocation.FridgeId);
+
+            if (fridge == null || fridge.IsScrapped)
+            {
+                ModelState.AddModelError("", "Fridge is either scrapped or does not exist.");
+                return View(fridgeAllocation); // Return view on error
+            }
+
+            fridgeAllocation.AllocationDate = DateTime.Now;
+            fridgeAllocation.IsProcessed = false;
+            fridgeAllocation.CreatedDate = DateTime.Now;
+            fridgeAllocation.CreatedBy = User.Identity.Name;
+
+            _context.FridgeAllocations.Add(fridgeAllocation);
+            fridge.IsAllocated = true;
+            _context.Fridges.Update(fridge);
+
+            await _context.SaveChangesAsync();
+            TempData["created"] = "Fridge Allocation created successfully!";
+            return RedirectToAction(nameof(Index));
         }
+
+
 
         // GET: FridgeAllocation/Details/5
         public async Task<IActionResult> Details(int? id)

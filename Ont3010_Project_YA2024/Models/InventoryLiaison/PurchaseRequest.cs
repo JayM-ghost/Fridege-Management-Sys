@@ -4,14 +4,26 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Ont3010_Project_YA2024.Models.InventoryLiaison
 {
+    public enum RequestStatus
+    {
+        Pending,
+        Approved,
+        Rejected
+    }
+
+   
     public class PurchaseRequest
     {
         [Key]
         public int PurchaseRequestId { get; set; }
 
         [Required(ErrorMessage = "Fridge Type is required.")]
-        [ForeignKey(nameof(Fridge))]
-        public int FridgeId { get; set; }
+        public int FridgeId { get; set; }  // Foreign key to Fridge
+
+        [Required(ErrorMessage = "Fridge Model Type is required.")]
+        public string FridgeModelType { get; set; }
+
+        public string? SerialNumber { get; set; }
 
         [Required(ErrorMessage = "Capacity is required.")]
         [StringLength(50, ErrorMessage = "Capacity cannot exceed 50 characters.")]
@@ -36,6 +48,13 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         [Required]
         [Display(Name = "Created By")]
         public string CreatedBy { get; set; }
+        [Required]
+        [Display(Name = "Status")]
+        public RequestStatus Status { get; set; }
+
+        [Required]
+        [Display(Name = "Is Approved")]
+        public bool IsApproved { get; set; } = false;
 
         // Navigation property
         public virtual Fridge Fridge { get; set; }

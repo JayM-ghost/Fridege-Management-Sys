@@ -4,6 +4,30 @@
     ViewData["Title"] = "Create Fridge";
     Layout = ViewData["Layout"] as string;
 }
+@if (TempData["created"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["created"]
+    </div>
+}
+@if (TempData["updated"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["updated"]
+    </div>
+}
+@if (TempData["deleted"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["deleted"]
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
 
 <h1 class="text-center">
     <i class="fas fa-plus-square"></i> @ViewData["Title"]
@@ -18,21 +42,33 @@
                 <span asp-validation-for="ModelType" class="text-danger"></span>
             </div>
             <div class="form-group">
+                <label asp-for="DoorType" class="control-label"></label>
+                <input asp-for="DoorType" class="form-control" />
+                <span asp-validation-for="DoorType" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Size" class="control-label"></label>
+                <input asp-for="Size" class="form-control" />
+                <span asp-validation-for="Size" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Capacity" class="control-label"></label>
+                <input asp-for="Capacity" class="form-control" />
+                <span asp-validation-for="Capacity" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
                 <label asp-for="Condition" class="control-label"></label>
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text"><i class="fas fa-cogs"></i></span> <!-- Example icon -->
-                    </div>
-                    <select asp-for="Condition" class="form-control">
-                        <option value="">Select Condition</option>
-                        <option value="New">New</option>
-                        <option value="Used">Used</option>
-                        <option value="Refurbished">Refurbished</option>
-                        <option value="Damaged">Damaged</option>
-                        <option value="In Repair">In Repair</option>
-                        <!-- Add more conditions as needed -->
-                    </select>
-                </div>
+                <select asp-for="Condition" class="form-control">
+                    <option value="">Select Condition</option>
+                    <option value="New">New</option>
+                    <option value="Used">Used</option>
+                    <option value="Refurbished">Refurbished</option>
+                    <option value="Damaged">Damaged</option>
+                    <option value="In Repair">In Repair</option>
+                </select>
                 <span asp-validation-for="Condition" class="text-danger"></span>
             </div>
             <div class="form-group">
@@ -54,6 +90,27 @@
                 <label asp-for="DeliveryDocumentation" class="control-label">Delivery Documentation</label>
                 <input type="file" name="file" class="form-control" required />
                 <span asp-validation-for="DeliveryDocumentation" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="FridgeImage" class="control-label"></label>
+                <input type="file" asp-for="FridgeImage" class="form-control" required />
+                <span asp-validation-for="FridgeImage" class="text-danger"></span>
+            </div>
+
+
+           
+            <div class="form-group">
+                <label asp-for="WarrantyStartDate" class="control-label"></label>
+                <input asp-for="WarrantyStartDate" class="form-control" type="date" />
+                <span asp-validation-for="WarrantyStartDate" class="text-danger"></span>
+            </div>
+
+           
+            <div class="form-group">
+                <label asp-for="WarrantyEndDate" class="control-label"></label>
+                <input asp-for="WarrantyEndDate" class="form-control" type="date" />
+                <span asp-validation-for="WarrantyEndDate" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label asp-for="Note" class="control-label"></label>

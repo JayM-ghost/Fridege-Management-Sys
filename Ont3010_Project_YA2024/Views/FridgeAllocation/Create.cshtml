@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Create Fridge Allocation";
-    Layout = "~/Views/Shared/_CustomerLiaisonLayout.cshtml";  // Make sure you use the correct layout
+    Layout = "~/Views/Shared/_CustomerLiaisonLayout.cshtml";  // Ensure the layout path is correct
 }
 
 <h1 class="text-center">
@@ -18,10 +18,6 @@
             <label asp-for="CustomerId" class="control-label">Customer</label>
             <select asp-for="CustomerId" class="form-control" asp-items="ViewBag.CustomerId">
                 <option value="">Choose Customer</option>
-                @foreach (var customer in ViewBag.CustomerId as SelectList)
-                {
-                    <option value="@customer.Value">@customer.Text</option>
-                }
             </select>
             <span asp-validation-for="CustomerId" class="text-danger"></span>
         </div>
@@ -29,14 +25,11 @@
         <div class="form-group">
             <label asp-for="FridgeId" class="control-label">Fridge</label>
             <select asp-for="FridgeId" class="form-control" asp-items="ViewBag.FridgeId">
-                <option value="">Choose Fridge</option>
-                @foreach (var fridge in ViewBag.FridgeId as SelectList)
-                {
-                    <option value="@fridge.Value">@fridge.Text</option>
-                }
+                <option value="">Select a Fridge</option>
             </select>
             <span asp-validation-for="FridgeId" class="text-danger"></span>
         </div>
+
 
         <div class="form-group">
             <label asp-for="Quantity" class="control-label">Quantity</label>

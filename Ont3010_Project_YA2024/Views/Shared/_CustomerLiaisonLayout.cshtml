@@ -7,7 +7,10 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Admin dashboard for managing fridge allocations and inventory.">
+    <meta name="author" content="Aphelele Marwarwa">
     <title>@ViewData["Title"] -  @ViewBag.BusinessName</title>
+     @RenderSection("Styles", required: false)
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/Admin.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Ont3010_Project_YA2024.styles.css" asp-append-version="true" />
@@ -68,8 +71,8 @@
                             <span class="text">Manage Fridge Allocation</span>
                         </a>
                     </li>
-                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/Department/Index") ? "active" : "")">
-                        <a class="nav-link" asp-area="" asp-controller="Department" asp-action="Index">
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/CustomerLiaisonReporting/Index") ? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="CustomerLiaisonReporting" asp-action="Index">
                             <!-- Reporting and Analytics icon -->
                             <img src="~/images/adminIcons/Report.png" width="30" height="30" alt="Reporting and Analytics" />
                             <span class="text">Reporting and Analytics</span>

@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Ont3010_Project_YA2024.Data.CustomerLiaisonRepServices;
+using Ont3010_Project_YA2024.Data.InventoryLiaisonRepServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,7 +40,20 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 .AddRoles<IdentityRole>()  // Add roles service
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
+// Inside the builder.Services configuration
+builder.Services.AddScoped<PdfService>(provider =>
+{
+    var dbContext = provider.GetRequiredService<ApplicationDbContext>();
+    var setting = dbContext.Settings.FirstOrDefault();
+    string businessLogoBase64 = setting != null && setting.BusinessLogo != null
+        ? Convert.ToBase64String(setting.BusinessLogo)
+        : string.Empty;
+    return new PdfService(businessLogoBase64);
+});
 
+builder.Services.AddScoped<GenerateFridgeReportPdf>();
+builder.Services.AddScoped<GenerateFridgeReportExcel>();
+builder.Services.AddTransient<ExcelService>();
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
@@ -105,6 +120,20 @@ app.MapControllerRoute(
     name: "inventoryLiaison",
     pattern: "InventoryLiaison/{action=Index}/{id?}",
     defaults: new { controller = "InventoryLiaison" });
+app.MapControllerRoute(
+    name: "fridgeDetails",
+    pattern: "Fridge/Details/{id}/{serialNumber?}",
+    defaults: new { controller = "Fridge", action = "Details" });
+
+app.MapControllerRoute(
+    name: "fridgeEdit",
+    pattern: "Fridge/Edit/{id}/{serialNumber?}",
+    defaults: new { controller = "Fridge", action = "Edit" });
+
+app.MapControllerRoute(
+    name: "fridgeDelete",
+    pattern: "Fridge/Delete/{id}/{serialNumber?}",
+    defaults: new { controller = "Fridge", action = "Delete" });
 
 app.MapControllerRoute(
     name: "default",

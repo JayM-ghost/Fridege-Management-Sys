@@ -147,13 +147,13 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
                 return Page();
             }
 
-            // Update Employee table password here
-            //var employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
-            //if (employee != null)
-            //{
-            //    employee.Password = Input.NewPassword; // Update password in Employee table
-            //    await _context.SaveChangesAsync();
-            //}
+            //Update Employee table password here
+           var employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
+            if (employee != null)
+            {
+                employee.Password = Input.NewPassword; // Update password in Employee table
+                await _context.SaveChangesAsync();
+            }
 
             await _signInManager.RefreshSignInAsync(user);
             _logger.LogInformation("User changed their password successfully.");

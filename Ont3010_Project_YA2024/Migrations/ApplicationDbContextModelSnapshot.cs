@@ -17,7 +17,7 @@ namespace Ont3010_Project_YA2024.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.7")
+                .HasAnnotation("ProductVersion", "8.0.8")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -234,7 +234,8 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Property<string>("BusinessEmailAddress")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("BusinessName")
                         .IsRequired()
@@ -243,15 +244,18 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Property<string>("BusinessPhoneNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
 
                     b.Property<string>("BusinessRole")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("BusinessType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("City")
                         .IsRequired()
@@ -263,9 +267,17 @@ namespace Ont3010_Project_YA2024.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("EmailAddress")
+                    b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmailAddress")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -274,12 +286,22 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Property<string>("Industry")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Password")
                         .IsRequired()
@@ -288,7 +310,8 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
 
                     b.Property<string>("PostalCode")
                         .IsRequired()
@@ -307,7 +330,8 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.HasKey("CustomerId");
 
@@ -325,6 +349,13 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Property<DateTime>("AllocationDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("CustomerId")
                         .HasColumnType("int");
 
@@ -340,15 +371,25 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SerialNumber")
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("SpecialInstructions")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.HasKey("FridgeAllocationId");
 
                     b.HasIndex("CustomerId");
 
-                    b.HasIndex("FridgeId");
+                    b.HasIndex("FridgeId", "SerialNumber");
 
                     b.ToTable("FridgeAllocations");
                 });
@@ -361,15 +402,49 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FridgeId"));
 
+                    b.Property<string>("SerialNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Capacity")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("Condition")
                         .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("DeliveryDocumentation")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("DeliveryDocumentationFileName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("DeliveryDocumentation")
+                    b.Property<string>("DoorType")
                         .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("FridgeImage")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("FridgeImageFileName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsAllocated")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsInStock")
@@ -378,26 +453,47 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Property<bool>("IsScrapped")
                         .HasColumnType("bit");
 
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ModelType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("Notes")
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Size")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("SupplierContact")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("SupplierName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
-                    b.HasKey("FridgeId");
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("WarrantyEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("WarrantyStartDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("FridgeId", "SerialNumber");
 
                     b.ToTable("Fridges");
                 });
@@ -411,16 +507,21 @@ namespace Ont3010_Project_YA2024.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProcessAllocationId"));
 
                     b.Property<string>("ApprovalNote")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("ApprovalStatus")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
 
                     b.Property<string>("CustomerName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("DeliveryPickupDate")
                         .HasColumnType("datetime2");
@@ -431,13 +532,28 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Property<int>("FridgeId")
                         .HasColumnType("int");
 
-                    b.Property<string>("SpecialInstructions")
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SerialNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("SpecialInstructions")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.HasKey("ProcessAllocationId");
 
+                    b.HasIndex("CustomerId");
+
                     b.HasIndex("FridgeAllocationId");
+
+                    b.HasIndex("FridgeId", "SerialNumber");
 
                     b.ToTable("ProcessAllocations");
                 });
@@ -455,8 +571,22 @@ namespace Ont3010_Project_YA2024.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("FridgeId")
                         .HasColumnType("int");
+
+                    b.Property<string>("FridgeModelType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Justification")
                         .IsRequired()
@@ -466,6 +596,12 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
+                    b.Property<string>("SerialNumber")
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.Property<string>("Urgency")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -473,7 +609,7 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.HasKey("PurchaseRequestId");
 
-                    b.HasIndex("FridgeId");
+                    b.HasIndex("FridgeId", "SerialNumber");
 
                     b.ToTable("PurchaseRequests");
                 });
@@ -486,8 +622,18 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ScrappedFridgeId"));
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("FridgeId")
                         .HasColumnType("int");
+
+                    b.Property<string>("FridgeSerialNumber")
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Notes")
                         .IsRequired()
@@ -502,9 +648,15 @@ namespace Ont3010_Project_YA2024.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("ScrappedFridgeId");
 
-                    b.HasIndex("FridgeId");
+                    b.HasIndex("FridgeId", "FridgeSerialNumber");
 
                     b.ToTable("ScrappedFridges");
                 });
@@ -536,10 +688,23 @@ namespace Ont3010_Project_YA2024.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("LocationName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Slogan")
                         .IsRequired()
@@ -569,12 +734,20 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EmployeeId"));
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("DateOfHire")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -589,6 +762,12 @@ namespace Ont3010_Project_YA2024.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Password")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -597,6 +776,9 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("ProfilePhoto")
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<string>("Responsibility")
                         .IsRequired()
@@ -649,6 +831,12 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Property<byte[]>("CoverPhoto")
                         .IsRequired()
                         .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("SettingId");
 
@@ -711,16 +899,15 @@ namespace Ont3010_Project_YA2024.Migrations
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.CustomerLiaison.FridgeAllocation", b =>
                 {
                     b.HasOne("Ont3010_Project_YA2024.Models.CustomerLiaison.Customer", "Customer")
-                        .WithMany()
+                        .WithMany("FridgeAllocations")
                         .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", "Fridge")
-                        .WithMany()
-                        .HasForeignKey("FridgeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("FridgeAllocations")
+                        .HasForeignKey("FridgeId", "SerialNumber")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Customer");
 
@@ -729,11 +916,27 @@ namespace Ont3010_Project_YA2024.Migrations
 
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.InventoryLiaison.ProcessAllocation", b =>
                 {
-                    b.HasOne("Ont3010_Project_YA2024.Models.CustomerLiaison.FridgeAllocation", "FridgeAllocation")
-                        .WithMany()
-                        .HasForeignKey("FridgeAllocationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("Ont3010_Project_YA2024.Models.CustomerLiaison.Customer", "Customer")
+                        .WithMany("ProcessAllocations")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Ont3010_Project_YA2024.Models.CustomerLiaison.FridgeAllocation", "FridgeAllocation")
+                        .WithMany("ProcessAllocations")
+                        .HasForeignKey("FridgeAllocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", "Fridge")
+                        .WithMany("ProcessAllocations")
+                        .HasForeignKey("FridgeId", "SerialNumber")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Fridge");
 
                     b.Navigation("FridgeAllocation");
                 });
@@ -741,10 +944,9 @@ namespace Ont3010_Project_YA2024.Migrations
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.InventoryLiaison.PurchaseRequest", b =>
                 {
                     b.HasOne("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", "Fridge")
-                        .WithMany()
-                        .HasForeignKey("FridgeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("PurchaseRequests")
+                        .HasForeignKey("FridgeId", "SerialNumber")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Fridge");
                 });
@@ -753,9 +955,8 @@ namespace Ont3010_Project_YA2024.Migrations
                 {
                     b.HasOne("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", "Fridge")
                         .WithMany("ScrappedFridges")
-                        .HasForeignKey("FridgeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("FridgeId", "FridgeSerialNumber")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Fridge");
                 });
@@ -771,8 +972,26 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Navigation("Business");
                 });
 
+            modelBuilder.Entity("Ont3010_Project_YA2024.Models.CustomerLiaison.Customer", b =>
+                {
+                    b.Navigation("FridgeAllocations");
+
+                    b.Navigation("ProcessAllocations");
+                });
+
+            modelBuilder.Entity("Ont3010_Project_YA2024.Models.CustomerLiaison.FridgeAllocation", b =>
+                {
+                    b.Navigation("ProcessAllocations");
+                });
+
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", b =>
                 {
+                    b.Navigation("FridgeAllocations");
+
+                    b.Navigation("ProcessAllocations");
+
+                    b.Navigation("PurchaseRequests");
+
                     b.Navigation("ScrappedFridges");
                 });
 

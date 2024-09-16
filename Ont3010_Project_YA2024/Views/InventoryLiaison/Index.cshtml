@@ -1,10 +1,190 @@
 ﻿@{
-    ViewData["Title"] = "Inventory Liaison Index";
+    ViewData["Title"] = "Inventory Liaison Dashboard";
     Layout = "~/Views/Shared/_InventoryLiaisonLayout.cshtml";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Inventory Liaison Home Page</a>.</p>
-    <p>Welcome, @ViewData["FirstName"] @ViewData["LastName"]!</p>
-</div>
+<div class="containers mt-5">
+    <!-- Welcome Message -->
+    <div class="card shadow-lg p-4 mb-5 bg-white rounded">
+        <div class="text-center mb-4">
+            <h1 class="display-4">Inventory Liaison Dashboard</h1>
+            <p class="lead">Welcome, @Model.FirstName @Model.LastName!</p>
+        </div>
+
+        <!-- Notifications -->
+        @{
+            var showPendingAllocationsAlert = ViewBag.ShowPendingAllocationsAlert;
+        }
+
+        @if (showPendingAllocationsAlert)
+        {
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <strong>Notice:</strong> There are pending allocation requests awaiting your action.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-lg-12">
+                <div class="btn-group" role="group" aria-label="Quick Actions">
+                    <a href="@Url.Action("Index", "Fridge")" class="btn btn-primary">View Stock</a>
+                    <a href="@Url.Action("Index", "ProcessAllocation")" class="btn btn-secondary">View allocation requests</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card border-primary shadow-sm rounded-lg">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">Total Fridges</h5>
+                        <h3 class="card-text display-4">@Model.TotalFridges</h3>
+                        <p class="text-muted">Total number of fridges in inventory.</p>
+                    </div>
+                    <div class="card-footer bg-light">
+                        <small class="text-muted">Last updated: @Model.LastUpdated</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card border-success shadow-sm rounded-lg">
+                    <div class="card-body">
+                        <h5 class="card-title text-success">Fridges in Stock</h5>
+                        <h3 class="card-text display-4">@Model.FridgesInStock</h3>
+                        <p class="text-muted">Number of fridges currently in stock.</p>
+                    </div>
+                    <div class="card-footer bg-light">
+                        <small class="text-muted">Last updated: @Model.LastUpdated</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card border-danger shadow-sm rounded-lg">
+                    <div class="card-body">
+                        <h5 class="card-title text-danger">Fridges Scrapped</h5>
+                        <h3 class="card-text display-4">@Model.FridgesScrapped</h3>
+                        <p class="text-muted">Number of fridges marked as scrapped.</p>
+                    </div>
+                    <div class="card-footer bg-light">
+                        <small class="text-muted">Last updated: @Model.LastUpdated</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card border-info shadow-sm rounded-lg">
+                    <div class="card-body">
+                        <h5 class="card-title text-info">Total Purchase Requests</h5>
+                        <h3 class="card-text display-4">@Model.TotalPurchaseRequests</h3>
+                        <p class="text-muted">Total number of purchase requests.</p>
+                    </div>
+                    <div class="card-footer bg-light">
+                        <small class="text-muted">Last updated: @Model.LastUpdated</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+     
+
+        <!-- Charts Section -->
+        <div class="row mb-4">
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow-sm rounded-lg">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="card-title mb-0">Purchase Requests Overview</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="purchaseRequestsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow-sm rounded-lg">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="card-title mb-0">Fridge Allocations Overview</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="fridgeAllocationsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Purchase Requests Chart
+        var ctx1 = document.getElementById('purchaseRequestsChart').getContext('2d');
+        var purchaseRequestsChart = new Chart(ctx1, {
+            type: 'pie',
+            data: {
+                labels: ['Approved', 'Pending'],
+                datasets: [{
+                    label: 'Purchase Requests Status',
+                    data: [@Model.ApprovedRequests, @Model.PendingRequests],
+                    backgroundColor: ['#28a745', '#ffc107'],
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Fridge Allocations Chart
+        var ctx2 = document.getElementById('fridgeAllocationsChart').getContext('2d');
+        var fridgeAllocationsChart = new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: ['Processed', 'Pending'],
+                datasets: [{
+                    label: 'Fridge Allocations Status',
+                    data: [@Model.ProcessedAllocations, @Model.PendingAllocations],
+                    backgroundColor: ['#17a2b8', '#ffc107'],
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    </script>
+}
+
+<style>
+    /* Custom UX-focused CSS */
+    .containers {
+        max-width: 900px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    h1 {
+        font-family: 'Poppins', sans-serif;
+        font-weight: bold;
+        color: #343a40;
+        margin-bottom: 30px;
+    }
+
+    .card {
+        background-color: #f8f9fa;
+        border: none;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-title {
+        font-size: 1.5rem;
+        font-weight: 500;
+        color: #495057;
+    }
+
+   
+</style>
