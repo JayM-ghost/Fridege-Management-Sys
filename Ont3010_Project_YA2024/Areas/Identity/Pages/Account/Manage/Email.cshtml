@@ -5,10 +5,13 @@
     ViewData["ActivePage"] = ManageNavPages.Email;
 }
 
-<h3>@ViewData["Title"]</h3>
+
 <partial name="_StatusMessage" for="StatusMessage" />
-<div class="row">
-    <div class="col-md-6">
+<div class="card mb-4">
+    <div class="card-header">
+        <h4>Change Your Email</h4>
+    </div>
+    <div class="card-body">
         <form id="email-form" method="post">
             <div asp-validation-summary="All" class="text-danger" role="alert"></div>
             @if (Model.IsEmailConfirmed)
@@ -37,24 +40,25 @@
                 <span asp-validation-for="Input.NewEmail" class="text-danger"></span>
             </div>
             <div class="d-flex justify-content-between mt-3">
-                <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="btn btn-primary btn-custom">
+                <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="btn btn-primary btn-lg btn-custom">
                     Change Email
                 </button>
                 @if (User.IsInRole("Administrator"))
                 {
-                    <a asp-controller="Admin" asp-action="Index" asp-route-id="@Model.Employee.EmployeeId" class="btn btn-secondary btn-custom">
+                    <a asp-controller="Admin" asp-action="Index" asp-route-id="@Model.Employee.EmployeeId" class="btn btn-secondary btn-lg btn-custom">
                         <i class="fas fa-arrow-left"></i> Back to Home
                     </a>
                 }
                 else if (User.IsInRole("Customer Liaison"))
                 {
-                    <a asp-controller="CustomerLiaison" asp-action="Index" asp-route-id="@Model.Employee.EmployeeId" class="btn btn-secondary btn-custom">
+                    <a asp-controller="CustomerLiaison" asp-action="Index" asp-route-id="@Model.Employee.EmployeeId" class="btn btn-secondary btn-lg btn-custom">
                         <i class="fas fa-arrow-left"></i> Back to Home
                     </a>
                 }
                 else if (User.IsInRole("Inventory Liaison"))
                 {
-                    <a asp-controller="InventoryLiaison" asp-action="Index" asp-route-id="@Model.Employee.EmployeeId" class="btn btn-secondary btn-custom">
+                    <a asp-controller="InventoryLiaison" asp-action="Index" asp-route-id="@Model.Employee.EmployeeId" class="btn btn-secondary btn-lg btn-custom">
+
                         <i class="fas fa-arrow-left"></i> Back to Home
                     </a>
                 }
@@ -68,14 +72,22 @@
 }
 
 <style>
-    .btn-custom {
-        width: 100%; /* Make buttons full width */
-        max-width: 250px; /* Set a larger maximum width */
-        text-align: center; /* Center text within button */
-        padding: 0.75rem 1.5rem; /* Increase padding for larger buttons */
-        font-size: 1rem; /* Consistent font size for buttons */
+
+    .card {
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     }
 
+    .card-header {
+        background-color: #007bff;
+        color: white;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
     .btn-link {
         padding: 0.75rem 1.5rem; /* Adjust padding to match btn-primary */
         font-size: 1rem;
@@ -145,6 +157,14 @@
     .d-flex {
         display: flex;
     }
+
+        .d-flex .btn-custom {
+            margin-right: 1rem; /* Adjust as needed for the right margin */
+        }
+
+            .d-flex .btn-custom:last-child {
+                margin-right: 0; /* Ensures the last button does not have extra margin */
+            }
 
     .justify-content-between {
         justify-content: space-between;

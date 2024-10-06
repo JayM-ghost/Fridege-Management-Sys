@@ -28,6 +28,11 @@ namespace Ont3010_Project_YA2024.Models.admin
         [Display(Name = "City")]
         public string City { get; set; }
 
+        [Required(ErrorMessage = "Postal Code is required.")]
+        [StringLength(10, ErrorMessage = "Postal Code cannot exceed 10 characters.")]
+        [Display(Name = "Postal Code")]
+        public string PostalCode { get; set; }
+
         [Required(ErrorMessage = "State/Province is required.")]
         [StringLength(100, ErrorMessage = "State/Province cannot be longer than 100 characters.")]
         [Display(Name = "Province")]

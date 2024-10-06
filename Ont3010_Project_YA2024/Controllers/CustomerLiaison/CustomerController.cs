@@ -1,7 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNet.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.admin;
 using Ont3010_Project_YA2024.Models.CustomerLiaison;
 using System.Text;
@@ -13,11 +16,13 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
     public class CustomerController : BaseController
     {
         private readonly ApplicationDbContext _context;
+        private readonly Microsoft.AspNetCore.Identity.UserManager<IdentityUser> _userManager;
 
-        public CustomerController(BusinessService businessService, ApplicationDbContext context)
+        public CustomerController(BusinessService businessService, ApplicationDbContext context, Microsoft.AspNetCore.Identity.UserManager<IdentityUser> userManager)
              : base(businessService, context)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         private void SetLayoutBasedOnRole()
@@ -36,13 +41,76 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
             }
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string searchString, string sortOrder, string sortDirection, int page = 1)
         {
-            var customers = await _context.Customers.ToListAsync();
             SetLayoutBasedOnRole();
-            await SetLayoutData(); // Ensure layout data is set before rendering the view
-            return View(customers);
+            await SetLayoutData();
+
+            // Set default values if null or empty
+            sortDirection = string.IsNullOrEmpty(sortDirection) ? "asc" : sortDirection;
+            sortOrder = string.IsNullOrEmpty(sortOrder) ? "FirstName" : sortOrder;
+
+            // Set ViewData for sort and search states
+            ViewData["CurrentSort"] = sortOrder;
+            ViewData["CurrentDirection"] = sortDirection;
+            ViewData["CurrentFilter"] = searchString;
+
+            // Initialize the customer query
+            var customers = _context.Customers
+           .Include(c => c.FridgeAllocations)  // Include FridgeAllocations
+           .Include(c => c.ProcessAllocations)  // Include ProcessAllocations
+           .AsQueryable();
+
+            // Apply search functionality
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                var searchTerms = searchString.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                customers = customers.Where(c =>
+                    c.FirstName.Contains(searchString) ||
+                    c.LastName.Contains(searchString) ||
+                    (searchTerms.Length > 1 &&
+                     searchTerms.Any(term => c.FirstName.Contains(term)) &&
+                     searchTerms.Any(term => c.LastName.Contains(term)))
+                );
+            }
+
+            // Apply sorting
+            customers = SortCustomers(customers, sortOrder, sortDirection);
+
+            // Pagination logic
+            int pageSize = 10;
+            var totalCustomers = await customers.CountAsync();
+            var pagedList = await customers
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            // Pass total pages and current page to the view
+            ViewBag.TotalPages = (int)Math.Ceiling(totalCustomers / (double)pageSize);
+            ViewBag.CurrentPage = page;
+
+            // Return the paged, sorted, and filtered list of customers
+            return View(pagedList);
         }
+
+        private IQueryable<Customer> SortCustomers(IQueryable<Customer> customers, string sortOrder, string sortDirection)
+        {
+            var isAscending = sortDirection.ToLower() == "asc";
+
+            // Apply sorting based on the sortOrder and sortDirection parameters
+            return sortOrder.ToLower() switch
+            {
+                "firstname" => isAscending ? customers.OrderBy(c => c.FirstName) : customers.OrderByDescending(c => c.FirstName),
+                "lastname" => isAscending ? customers.OrderBy(c => c.LastName) : customers.OrderByDescending(c => c.LastName),
+                "emailaddress" => isAscending ? customers.OrderBy(c => c.EmailAddress) : customers.OrderByDescending(c => c.EmailAddress),
+                "companyname" => isAscending ? customers.OrderBy(c => c.BusinessName) : customers.OrderByDescending(c => c.BusinessName),
+                _ => isAscending ? customers.OrderBy(c => c.FirstName) : customers.OrderByDescending(c => c.FirstName),
+            };
+        }
+
+
+
+
 
         public async Task<IActionResult> Create()
         {
@@ -55,6 +123,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Customer customer)
         {
+
             if (ModelState.IsValid)
             {
                 SetLayoutBasedOnRole();
@@ -64,6 +133,14 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
             try
             {
+                if (EmailExists(customer.EmailAddress))
+                {
+                    TempData["Error"] = "A customer with this email already exists.";
+                    SetLayoutBasedOnRole();
+                    await SetLayoutData();
+                    return View(customer);
+                }
+
                 var generatedPassword = GenerateRandomPassword();
 
                 var newCustomer = new Customer
@@ -124,16 +201,90 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                 return NotFound("Customer ID is not provided.");
             }
 
-            var customer = await _context.Customers.AsNoTracking().FirstOrDefaultAsync(m => m.CustomerId == id);
+            var customer = await _context.Customers
+                .Include(c => c.FridgeAllocations)  // Include FridgeAllocations
+                .Include(c => c.ProcessAllocations) // Include ProcessAllocations
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m => m.CustomerId == id);
+
             if (customer == null)
             {
                 return NotFound("Customer not found.");
             }
 
+            // Normalize the CreatedBy email for the Customer entity
+            if (!string.IsNullOrEmpty(customer.CreatedBy))
+            {
+                string normalizedEmail = customer.CreatedBy.Trim().ToLower();
+                var user = await _userManager.FindByEmailAsync(normalizedEmail);
+
+                if (user != null)
+                {
+                    var employee = await _context.Employees
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(e => e.Email == normalizedEmail && !e.IsDeleted);
+                    if (employee != null)
+                    {
+                        customer.CreatedBy = $"{employee.FirstName} {employee.LastName}";
+                    }
+                }
+            }
+
+            // Fetch user details for FridgeAllocations
+            foreach (var fridgeAllocation in customer.FridgeAllocations)
+            {
+                if (!string.IsNullOrEmpty(fridgeAllocation.CreatedBy))
+                {
+                    // Normalize the CreatedBy email
+                    string normalizedEmail = fridgeAllocation.CreatedBy.Trim().ToLower();
+
+                    var employee = await _context.Employees
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(e => e.Email.Trim().ToLower() == normalizedEmail && !e.IsDeleted);
+                    if (employee != null)
+                    {
+                        fridgeAllocation.CreatedBy = $"{employee.FirstName} {employee.LastName}";
+                    }
+                }
+            }
+
+
+            foreach (var processAllocation in customer.ProcessAllocations)
+            {
+                if (!string.IsNullOrEmpty(processAllocation.LastModifiedBy))
+                {
+                    // Normalize the LastModifiedBy email
+                    string normalizedEmail = processAllocation.LastModifiedBy.Trim().ToLower();
+
+                    // Fetch the employee based on the normalized email
+                    var employee = await _context.Employees
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(e => e.Email.Trim().ToLower() == normalizedEmail && !e.IsDeleted);
+
+                    // If the employee is found, replace the email with their full name
+                    if (employee != null)
+                    {
+                        processAllocation.LastModifiedBy = $"{employee.FirstName} {employee.LastName}";
+                    }
+                    else
+                    {
+                        // Optionally, handle cases where the employee is not found
+                        processAllocation.LastModifiedBy = "Unknown User";
+                       
+                    }
+                }
+            }
+
+
+
+
             SetLayoutBasedOnRole();
             await SetLayoutData(); // Ensure layout data is set before rendering the view
             return View(customer);
         }
+
+
+
 
         public async Task<IActionResult> Edit(int? id)
         {
@@ -162,8 +313,17 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                 return NotFound("Customer ID mismatch.");
             }
 
+
             if (!ModelState.IsValid)
             {
+
+                if (EmailExists(customer.EmailAddress, id))
+                {
+                    TempData["Error"] = "A customer with this email already exists.";
+                    SetLayoutBasedOnRole();
+                    await SetLayoutData();
+                    return View(customer);
+                }
                 try
                 {
                     customer.ModifiedBy = User.Identity.Name;
@@ -221,8 +381,8 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
             try
             {
-                _context.Customers.Remove(customer);
-                await _context.SaveChangesAsync();
+                customer.IsDeleted = true;
+                _context.Customers.Update(customer);
                 TempData["deleted"] = "Customer deleted successfully!";
                 return RedirectToAction(nameof(Index));
             }
@@ -235,6 +395,36 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
             await SetLayoutData(); // Ensure layout data is set before rendering the view with errors
             return View(customer);
         }
+
+        [HttpPost, ActionName("Restore")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Restore(int id)
+        {
+            var customer = await _context.Customers.FindAsync(id);
+            if (customer == null || !customer.IsDeleted)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
+            {
+                // Set IsDeleted to false to restore the customer
+                customer.IsDeleted = false;
+                _context.Customers.Update(customer); // Update the customer
+                await _context.SaveChangesAsync();
+                TempData["restored"] = "Customer restored successfully!";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException)
+            {
+                TempData["Error"] = "Something went wrong while restoring the customer.";
+            }
+
+            SetLayoutBasedOnRole();
+            await SetLayoutData(); // Ensure layout data is set before rendering the view with errors
+            return View(customer);
+        }
+
 
         private bool CustomerExists(int id)
         {
@@ -255,6 +445,15 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
             return password.ToString();
         }
+        private bool EmailExists(string email, int? customerId = null)
+        {
+            if (customerId == null)
+            {
+                return _context.Customers.Any(c => c.EmailAddress == email);
+            }
+            return _context.Customers.Any(c => c.EmailAddress == email && c.CustomerId != customerId);
+        }
+
 
     }
 }

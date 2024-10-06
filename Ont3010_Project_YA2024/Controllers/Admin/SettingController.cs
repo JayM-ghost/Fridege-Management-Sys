@@ -8,6 +8,7 @@ using Ont3010_Project_YA2024.Models.admin;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Ont3010_Project_YA2024.Data.Helpers;
 
 namespace Ont3010_Project_YA2024.Controllers.Admin
 {
@@ -83,6 +84,33 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                     setting.BusinessName = model.BusinessName;
                     setting.ContactEmail = model.ContactEmail;
                     setting.ContactPhone = model.ContactPhone;
+                    if (BusinessLogo != null && BusinessLogo.Length > 0 && !IsValidImage(BusinessLogo))
+                    {
+                        TempData["error"] = "Invalid Business Logo format. Allowed formats are .png, .jpg, .jpeg, .gif, .tif and size must be less than 5 MB.";
+                        var existingSetting = await _context.Settings.FindAsync(model.SettingId);
+                        if (existingSetting != null)
+                        {
+                            // Keep the existing values for display
+                            model.BusinessLogo = existingSetting.BusinessLogo;
+                            model.CoverPhoto = existingSetting.CoverPhoto;
+                        }
+                        await SetLayoutData();
+                        return View(model);
+                    }
+
+                    if (CoverPhoto != null && CoverPhoto.Length > 0 && !IsValidImage(CoverPhoto))
+                    {
+                        TempData["error"] = "Invalid Cover Photo format. Allowed formats are .png, .jpg, .jpeg, .gif, .tif and size must be less than 5 MB.";
+                        var existingSetting = await _context.Settings.FindAsync(model.SettingId);
+                        if (existingSetting != null)
+                        {
+                            // Keep the existing values for display
+                            model.BusinessLogo = existingSetting.BusinessLogo;
+                            model.CoverPhoto = existingSetting.CoverPhoto;
+                        }
+                        await SetLayoutData();
+                        return View(model);
+                    }
 
                     if (BusinessLogo != null && BusinessLogo.Length > 0)
                     {

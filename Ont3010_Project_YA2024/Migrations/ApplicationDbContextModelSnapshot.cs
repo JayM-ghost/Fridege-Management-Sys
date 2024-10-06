@@ -362,6 +362,9 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Property<int>("Duration")
                         .HasColumnType("int");
 
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
                     b.Property<int>("FridgeId")
                         .HasColumnType("int");
 
@@ -388,6 +391,8 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.HasKey("FridgeAllocationId");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("EmployeeId");
 
                     b.HasIndex("FridgeId", "SerialNumber");
 
@@ -434,6 +439,9 @@ namespace Ont3010_Project_YA2024.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("EmployeeId")
+                        .HasColumnType("int");
 
                     b.Property<byte[]>("FridgeImage")
                         .HasColumnType("varbinary(max)");
@@ -495,6 +503,8 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.HasKey("FridgeId", "SerialNumber");
 
+                    b.HasIndex("EmployeeId");
+
                     b.ToTable("Fridges");
                 });
 
@@ -526,6 +536,9 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Property<DateTime>("DeliveryPickupDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
                     b.Property<int>("FridgeAllocationId")
                         .HasColumnType("int");
 
@@ -550,6 +563,8 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.HasKey("ProcessAllocationId");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("EmployeeId");
 
                     b.HasIndex("FridgeAllocationId");
 
@@ -578,6 +593,9 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
                     b.Property<int>("FridgeId")
                         .HasColumnType("int");
 
@@ -600,7 +618,8 @@ namespace Ont3010_Project_YA2024.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<int>("Status")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("RequestStatus");
 
                     b.Property<string>("Urgency")
                         .IsRequired()
@@ -608,6 +627,8 @@ namespace Ont3010_Project_YA2024.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("PurchaseRequestId");
+
+                    b.HasIndex("EmployeeId");
 
                     b.HasIndex("FridgeId", "SerialNumber");
 
@@ -628,6 +649,9 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
 
                     b.Property<int>("FridgeId")
                         .HasColumnType("int");
@@ -655,6 +679,8 @@ namespace Ont3010_Project_YA2024.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("ScrappedFridgeId");
+
+                    b.HasIndex("EmployeeId");
 
                     b.HasIndex("FridgeId", "FridgeSerialNumber");
 
@@ -705,6 +731,11 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("PostalCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Slogan")
                         .IsRequired()
@@ -904,6 +935,12 @@ namespace Ont3010_Project_YA2024.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Ont3010_Project_YA2024.Models.admin.Employee", "Employee")
+                        .WithMany("FridgeAllocations")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", "Fridge")
                         .WithMany("FridgeAllocations")
                         .HasForeignKey("FridgeId", "SerialNumber")
@@ -911,7 +948,18 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Navigation("Customer");
 
+                    b.Navigation("Employee");
+
                     b.Navigation("Fridge");
+                });
+
+            modelBuilder.Entity("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", b =>
+                {
+                    b.HasOne("Ont3010_Project_YA2024.Models.admin.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId");
+
+                    b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.InventoryLiaison.ProcessAllocation", b =>
@@ -920,6 +968,12 @@ namespace Ont3010_Project_YA2024.Migrations
                         .WithMany("ProcessAllocations")
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ont3010_Project_YA2024.Models.admin.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Ont3010_Project_YA2024.Models.CustomerLiaison.FridgeAllocation", "FridgeAllocation")
@@ -936,6 +990,8 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Navigation("Customer");
 
+                    b.Navigation("Employee");
+
                     b.Navigation("Fridge");
 
                     b.Navigation("FridgeAllocation");
@@ -943,20 +999,36 @@ namespace Ont3010_Project_YA2024.Migrations
 
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.InventoryLiaison.PurchaseRequest", b =>
                 {
+                    b.HasOne("Ont3010_Project_YA2024.Models.admin.Employee", "Employee")
+                        .WithMany("PurchaseRequests")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", "Fridge")
                         .WithMany("PurchaseRequests")
                         .HasForeignKey("FridgeId", "SerialNumber")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Employee");
 
                     b.Navigation("Fridge");
                 });
 
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.InventoryLiaison.ScrappedFridge", b =>
                 {
+                    b.HasOne("Ont3010_Project_YA2024.Models.admin.Employee", "Employee")
+                        .WithMany("ScrappedFridges")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", "Fridge")
                         .WithMany("ScrappedFridges")
                         .HasForeignKey("FridgeId", "FridgeSerialNumber")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Employee");
 
                     b.Navigation("Fridge");
                 });
@@ -998,6 +1070,15 @@ namespace Ont3010_Project_YA2024.Migrations
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.admin.Business", b =>
                 {
                     b.Navigation("Settings");
+                });
+
+            modelBuilder.Entity("Ont3010_Project_YA2024.Models.admin.Employee", b =>
+                {
+                    b.Navigation("FridgeAllocations");
+
+                    b.Navigation("PurchaseRequests");
+
+                    b.Navigation("ScrappedFridges");
                 });
 #pragma warning restore 612, 618
         }

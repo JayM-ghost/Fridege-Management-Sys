@@ -1,8 +1,11 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNet.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.admin;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 using System.Text;
@@ -14,12 +17,15 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
     {
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _hostEnvironment;
-
-        public FridgeController(BusinessService businessService, ApplicationDbContext context, IWebHostEnvironment hostEnvironment)
+        private readonly Microsoft.AspNetCore.Identity.UserManager<IdentityUser> _userManager;
+     
+        public FridgeController(BusinessService businessService, ApplicationDbContext context, Microsoft.AspNetCore.Identity.UserManager<IdentityUser> userManager,IWebHostEnvironment hostEnvironment)
              : base(businessService, context)
         {
             _context = context;
             _hostEnvironment = hostEnvironment;
+            _userManager = userManager;
+          
         }
 
         private void SetLayoutBasedOnRole()
@@ -54,18 +60,65 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         }
 
         // GET: Fridge
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string searchString, string sortOrder, string sortDirection, int? fridgeId, string serialNumber, int page = 1)
         {
             await SetLayoutData();
-            var fridges = await _context.Fridges
-                .Where(f => !f.IsScrapped && f.IsInStock)
+            SetLayoutBasedOnRole();
+
+            // Set default sorting values
+            sortDirection = string.IsNullOrEmpty(sortDirection) ? "asc" : sortDirection;
+            sortOrder = string.IsNullOrEmpty(sortOrder) ? "SerialNumber" : sortOrder;
+
+            // Set ViewData for current sort
+            ViewData["CurrentSort"] = sortOrder;
+            ViewData["CurrentDirection"] = sortDirection;
+            ViewData["CurrentFilter"] = searchString;
+
+            // Retrieve all fridges
+            var fridgesQuery = _context.Fridges.AsQueryable();
+
+            // Search functionality
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                fridgesQuery = fridgesQuery.Where(f =>
+                    f.SerialNumber.Contains(searchString) || // Access SerialNumber from Fridge entity
+                    f.FridgeId.ToString() == searchString);
+            }
+
+            // Apply sorting
+            fridgesQuery = SortFridges(fridgesQuery, sortOrder, sortDirection);
+
+            // Pagination
+            int pageSize = 10;
+            var totalFridges = await fridgesQuery.CountAsync();
+            var pagedList = await fridgesQuery
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
 
-            SetLayoutBasedOnRole();
-            return View(fridges);
+            ViewBag.TotalPages = (int)Math.Ceiling(totalFridges / (double)pageSize);
+            ViewBag.CurrentPage = page;
+
+            return View(pagedList);
         }
 
-       
+        private IQueryable<Fridge> SortFridges(IQueryable<Fridge> fridges, string sortOrder, string sortDirection)
+        {
+            var isAscending = sortDirection.ToLower() == "asc";
+
+            return sortOrder.ToLower() switch
+            {
+                "serialnumber" => isAscending ? fridges.OrderBy(f => f.SerialNumber) : fridges.OrderByDescending(f => f.SerialNumber),
+                "fridgeid" => isAscending ? fridges.OrderBy(f => f.FridgeId) : fridges.OrderByDescending(f => f.FridgeId),
+                // Add other properties to sort by as needed
+                _ => isAscending ? fridges.OrderBy(f => f.SerialNumber) : fridges.OrderByDescending(f => f.SerialNumber)
+            };
+        }
+
+
+
+
+
 
         // GET: Fridge/Create
         public async Task<IActionResult> Create()
@@ -99,6 +152,15 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                 return View(fridge);
             }
 
+            var exists = await _context.Fridges
+               .AnyAsync(f => f.SerialNumber == fridge.SerialNumber);
+            if (exists)
+            {
+                ModelState.AddModelError("SerialNumber", "A fridge with this serial number already exists.");
+                SetLayoutBasedOnRole();
+                await SetLayoutData();
+                return View(fridge);
+            }
             if (fridge.WarrantyStartDate < DateTime.Now)
             {
                 ModelState.AddModelError("WarrantyStartDate", "Warranty start date cannot be in the past.");
@@ -114,8 +176,8 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                 ModelState.AddModelError("WarrantyEndDate", "Warranty end date cannot be before the start date.");
             }
 
-            var exists = await _context.Fridges.AnyAsync(f => f.ModelType == fridge.ModelType && f.SerialNumber == fridge.SerialNumber);
-            if (exists)
+            var exist= await _context.Fridges.AnyAsync(f => f.ModelType == fridge.ModelType && f.SerialNumber == fridge.SerialNumber);
+            if (exist)
             {
                 TempData["Error"] = "Fridge with this model and serial number already exists.";
                 SetLayoutBasedOnRole();
@@ -304,26 +366,121 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 
 
         // GET: Fridge/Details/5
-        public async Task<IActionResult> Details(int id, string serialNumber)
+        public async Task<IActionResult> Details(int? id, string serialNumber)
         {
-            if (id <= 0 || string.IsNullOrEmpty(serialNumber))
+            // Check if ID or serial number is null
+            if (id == null || string.IsNullOrEmpty(serialNumber))
             {
-                return NotFound();
+                TempData["Error"] = "Fridge ID or Serial Number is not provided.";
+                await SetLayoutData();
+                return RedirectToAction(nameof(Index));
             }
 
+            // Retrieve the fridge along with the employee and allocation details
             var fridge = await _context.Fridges
+                .AsNoTracking()
+                .Include(f => f.Employee) // Include the Employee navigation property
+                .Include(f => f.FridgeAllocations) // Include the FridgeAllocations navigation property
+                .ThenInclude(a => a.Customer) // Include the Customer navigation property from FridgeAllocations
                 .FirstOrDefaultAsync(f => f.FridgeId == id && f.SerialNumber == serialNumber);
 
+            // Check if the fridge was found
             if (fridge == null)
             {
-                return NotFound();
+                TempData["Error"] = "Fridge not found.";
+                return RedirectToAction(nameof(Index));
             }
 
+            // Initialize createdBy, allocatedBy, customerName, and allocationDate variables
+            string createdBy = "Unknown";
+            string allocatedBy = "Unknown";
+            string customerName = "Unknown";
+            DateTime? allocationDate = null; // Use nullable DateTime
+
+            // Fetch the allocation that is related to this fridge if any
+            var allocation = fridge.FridgeAllocations
+                .OrderByDescending(a => a.CreatedDate) // Assuming you want the latest allocation
+                .FirstOrDefault();
+
+            if (allocation != null)
+            {
+                // Assign CreatedBy from the allocation to display
+                createdBy = allocation.CreatedBy;
+
+                // Fetch employee details who allocated the fridge
+                var allocatingEmployee = await _context.Employees
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(e => e.EmployeeId == allocation.EmployeeId && !e.IsDeleted);
+
+                if (allocatingEmployee != null)
+                {
+                    allocatedBy = $"{allocatingEmployee.FirstName} {allocatingEmployee.LastName}";
+                }
+
+                // Fetch the customer details associated with this allocation
+                var customer = await _context.Customers
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(c => c.CustomerId == allocation.CustomerId);
+
+                if (customer != null)
+                {
+                    customerName = $"{customer.FirstName} {customer.LastName}";
+                }
+
+                // Capture the AllocationDate from the allocation
+                allocationDate = allocation.AllocationDate; // Assuming you have this property in your allocation model
+            }
+
+            // If LastModifiedBy is not null or empty, fetch the employee who modified the fridge
+            if (!string.IsNullOrEmpty(fridge.LastModifiedBy))
+            {
+                // Retrieve the user details based on the LastModifiedBy email
+                var user = await _userManager.FindByEmailAsync(fridge.LastModifiedBy);
+                if (user != null)
+                {
+                    // Fetch employee details based on email
+                    var employeeDetails = await _context.Employees
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(e => e.Email == fridge.LastModifiedBy && !e.IsDeleted);
+
+                    if (employeeDetails != null)
+                    {
+                        // Update the fridge's employee property with the found employee
+                        fridge.Employee = employeeDetails;
+                    }
+                    else
+                    {
+                        // If employee details are not found, log the event
+                        Console.WriteLine($"Employee details not found for email: {fridge.LastModifiedBy}");
+                        fridge.Employee = new Employee { FirstName = "Unknown", LastName = "User" }; // Assign default values
+                    }
+                }
+                else
+                {
+                    // Log if user not found
+                    Console.WriteLine($"User not found for email: {fridge.LastModifiedBy}");
+                    fridge.Employee = new Employee { FirstName = "Unknown", LastName = "User" }; // Assign default values
+                }
+            }
+            else
+            {
+                fridge.Employee = new Employee { FirstName = "Unknown", LastName = "User" }; // Assign default values if LastModifiedBy is empty
+            }
+
+            // Set the ViewBag or Model for CreatedBy, AllocatedBy, CustomerName, and AllocationDate to be displayed in the view
+            ViewBag.CreatedBy = createdBy;
+            ViewBag.AllocatedBy = allocatedBy;
+            ViewBag.CustomerName = customerName;
+            ViewBag.AllocationDate = allocationDate; // Pass the AllocationDate to the view
 
             SetLayoutBasedOnRole();
             await SetLayoutData();
             return View(fridge);
         }
+
+
+
+
 
         // GET: Fridge/Delete/5
         public async Task<IActionResult> Delete(int id, string serialNumber)
@@ -356,16 +513,43 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 
             if (fridge != null)
             {
-               
 
 
-                    fridge.IsScrapped = false;
-                    fridge.IsInStock = false;
-                    fridge.IsDeleted = true;
+
+                fridge.IsScrapped = false;
+                fridge.IsInStock = false;
+                fridge.IsDeleted = true;
+                fridge.LastModifiedBy = User.Identity.Name;
+                fridge.LastModifiedDate = DateTime.Now;
                 _context.Update(fridge);
                 await _context.SaveChangesAsync();
                 TempData["deleted"] = "Fridge deleted successfully!";
-                
+
+            }
+
+            SetLayoutBasedOnRole();
+            await SetLayoutData();
+            return RedirectToAction(nameof(Index));
+        }
+
+
+        [HttpPost, ActionName("Restore")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Restore(int id, string serialNumber)
+        {
+            var fridge = await _context.Fridges
+                .FirstOrDefaultAsync(m => m.FridgeId == id && m.SerialNumber == serialNumber);
+
+            if (fridge != null)
+            {
+                fridge.IsScrapped = false;
+                fridge.IsInStock = true;
+                fridge.IsDeleted = false;
+                fridge.LastModifiedBy = User.Identity.Name;
+                fridge.LastModifiedDate = DateTime.Now;
+                _context.Update(fridge);
+                await _context.SaveChangesAsync();
+                TempData["deleted"] = "Fridge restored successfully!";
             }
 
             SetLayoutBasedOnRole();

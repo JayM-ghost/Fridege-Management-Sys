@@ -5,7 +5,7 @@
     ViewData["Title"] = "Delete Customer";
     Layout = ViewData["Layout"] as string;
 }
-
+<div class="customer-details-container">
 <h1 class="text-center text-danger mb-4">Delete Customer</h1>
 <p class="text-center text-danger mb-4">@ViewBag.Message</p>
 <h3 class="text-center mb-4">Are you sure you want to delete this customer?</h3>
@@ -144,7 +144,7 @@
         </div>
     </div>
 </div>
-
+</div>
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
@@ -152,7 +152,15 @@
 }
 <style>
 
-       
+    .customer-details-container {
+        background-color: #f8f9fa;
+        border: 1px solid #ced4da;
+        border-radius: .375rem;
+        padding: 10px;
+        margin: 10px 0;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
     .text - danger {
         color: #dc3545!important;
     }

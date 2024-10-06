@@ -6,6 +6,10 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Ont3010_Project_YA2024.Data.CustomerLiaisonRepServices;
 using Ont3010_Project_YA2024.Data.InventoryLiaisonRepServices;
+using Ont3010_Project_YA2024.Data.Helpers;
+using OfficeOpenXml;
+
+using Microsoft.AspNetCore.Identity.UI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +30,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     options.Password.RequireUppercase = true;
     options.Password.RequiredLength = 6;
     options.Password.RequiredUniqueChars = 1;
+    options.SignIn.RequireConfirmedAccount = true; // Set to true if you want to enforce email confirmation
 
     // Lockout options
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
@@ -40,24 +45,20 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 .AddRoles<IdentityRole>()  // Add roles service
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
-// Inside the builder.Services configuration
-builder.Services.AddScoped<PdfService>(provider =>
-{
-    var dbContext = provider.GetRequiredService<ApplicationDbContext>();
-    var setting = dbContext.Settings.FirstOrDefault();
-    string businessLogoBase64 = setting != null && setting.BusinessLogo != null
-        ? Convert.ToBase64String(setting.BusinessLogo)
-        : string.Empty;
-    return new PdfService(businessLogoBase64);
-});
-
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+builder.Services.AddTransient<IEmailSender, EmailSender>();
+builder.Services.AddScoped<IEmailSender, EmailSender>();
+builder.Services.AddScoped<PdfService>();
+ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
 builder.Services.AddScoped<GenerateFridgeReportPdf>();
 builder.Services.AddScoped<GenerateFridgeReportExcel>();
 builder.Services.AddTransient<ExcelService>();
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
+builder.Services.AddResponseCompression();
 builder.Services.AddTransient<BusinessService>();
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     // Cookie settings
@@ -67,7 +68,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Identity/Account/Login";
     options.LogoutPath = "/Identity/Account/Logout";
     options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+    options.Cookie.SameSite = SameSiteMode.Lax;
     options.SlidingExpiration = true;
+    options.Cookie.IsEssential = true;
 });
 
 var app = builder.Build();

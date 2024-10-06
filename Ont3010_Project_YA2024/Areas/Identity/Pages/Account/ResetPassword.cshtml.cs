@@ -6,23 +6,35 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNet.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
+using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Models.admin;
 
 namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
 {
     public class ResetPasswordModel : PageModel
     {
-        private readonly UserManager<IdentityUser> _userManager;
+        private readonly Microsoft.AspNetCore.Identity.UserManager<IdentityUser> _userManager;
 
-        public ResetPasswordModel(UserManager<IdentityUser> userManager)
+        private readonly ApplicationDbContext _context;
+        private readonly BusinessService _businessService;
+
+        public ResetPasswordModel(Microsoft.AspNetCore.Identity.UserManager<IdentityUser> userManager, ApplicationDbContext context, BusinessService businessService)
         {
             _userManager = userManager;
+            _context = context;
+            _businessService = businessService;
         }
 
+        public Employee Employee { get; set; }
+        public int EmployeeId { get; set; }
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
         ///     directly from your code. This API may change or be removed in future releases.
@@ -71,47 +83,106 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
 
         }
 
-        public IActionResult OnGet(string code = null)
+        public async Task<IActionResult> OnGet(string code = null)
         {
             if (code == null)
             {
+                await SetLayoutData();
                 return BadRequest("A code must be supplied for password reset.");
             }
             else
             {
+                // Decode the code and set it to the Input model
                 Input = new InputModel
                 {
                     Code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code))
                 };
+                await SetLayoutData();
                 return Page();
             }
         }
 
-        public async Task<IActionResult> OnPostAsync()
-        {
-            if (!ModelState.IsValid)
+
+            public async Task<IActionResult> OnPostAsync()
             {
+                if (!ModelState.IsValid)
+            {
+                await SetLayoutData();
+                return Page();
+                }
+
+                // Find the user by email
+                var user = await _userManager.FindByEmailAsync(Input.Email);
+                if (user == null)
+                {
+                await SetLayoutData();
+                return RedirectToPage("./ResetPasswordConfirmation");
+                }
+
+                // Reset the password
+                var result = await _userManager.ResetPasswordAsync(user, Input.Code, Input.Password);
+                if (result.Succeeded)
+                {
+                    // Find the employee record
+                    var employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
+                    if (employee != null)
+                    {
+                        // Update password in Employee table
+                        employee.Password = Input.Password; // Update password in Employee table
+
+                        // Update email if necessary
+                        if (employee.Email != Input.Email)
+                        {
+                            employee.Email = Input.Email; // Update email in Employee table
+                        }
+
+                        // Save changes
+                        await _context.SaveChangesAsync();
+                    }
+                     await SetLayoutData();
+                    return RedirectToPage("./ResetPasswordConfirmation");
+                }
+
+                // Add any errors to the model state
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
                 return Page();
             }
 
-            var user = await _userManager.FindByEmailAsync(Input.Email);
-            if (user == null)
-            {
-                // Don't reveal that the user does not exist
-                return RedirectToPage("./ResetPasswordConfirmation");
-            }
 
-            var result = await _userManager.ResetPasswordAsync(user, Input.Code, Input.Password);
-            if (result.Succeeded)
-            {
-                return RedirectToPage("./ResetPasswordConfirmation");
-            }
 
-            foreach (var error in result.Errors)
+            private async Task SetLayoutData()
             {
-                ModelState.AddModelError(string.Empty, error.Description);
+                var business = await _businessService.GetBusinessAsync();
+                var setting = await _businessService.GetSettingAsync();
+
+                ViewData["BusinessName"] = setting?.BusinessName ?? "Default Name";
+                ViewData["ContactEmail"] = setting?.ContactEmail ?? "default@example.com";
+                ViewData["ContactPhone"] = setting?.ContactPhone ?? "000-000-0000";
+                ViewData["Address"] = $"{setting?.Business.Street}, {setting?.Business.City}, {setting?.Business.StateProvince}, {setting?.Business.Country}";
+                ViewData["Slogan"] = business?.Slogan ?? "Your business slogan goes here.";
+
+                if (setting?.BusinessLogo != null)
+                {
+                    string businessLogoBase64 = Convert.ToBase64String(setting.BusinessLogo);
+                    ViewData["BusinessLogo"] = $"data:image/jpeg;base64,{businessLogoBase64}";
+                }
+                else
+                {
+                    ViewData["BusinessLogo"] = "/path/to/default/logo.png"; // Provide a default logo path if needed
+                }
+
+                if (setting?.CoverPhoto != null)
+                {
+                    string coverPhotoBase64 = Convert.ToBase64String(setting.CoverPhoto);
+                    ViewData["CoverPhoto"] = $"data:image/jpeg;base64,{coverPhotoBase64}";
+                }
+                else
+                {
+                    ViewData["CoverPhoto"] = "/path/to/default/cover/photo.jpg"; // Provide a default cover photo path if needed
+                }
             }
-            return Page();
         }
-    }
-}
+    } 

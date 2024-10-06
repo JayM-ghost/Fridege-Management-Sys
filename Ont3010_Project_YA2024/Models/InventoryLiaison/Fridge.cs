@@ -1,4 +1,5 @@
-﻿using Ont3010_Project_YA2024.Models.CustomerLiaison;
+﻿using Ont3010_Project_YA2024.Models.admin;
+using Ont3010_Project_YA2024.Models.CustomerLiaison;
 using System.ComponentModel.DataAnnotations;
 
 namespace Ont3010_Project_YA2024.Models.InventoryLiaison
@@ -97,7 +98,7 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         [StringLength(100, ErrorMessage = "Last Modified By cannot be longer than 100 characters.")]
         [Display(Name = "Last Modified By")]
         public string? LastModifiedBy { get; set; }
-
+        public int? EmployeeId { get; set; }
         [Display(Name = "Last Modified Date")]
         public DateTime? LastModifiedDate { get; set; }
 
@@ -106,5 +107,6 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         public ICollection<ProcessAllocation> ProcessAllocations { get; set; }
         public ICollection<PurchaseRequest> PurchaseRequests { get; set; }
         public ICollection<ScrappedFridge> ScrappedFridges { get; set; }
+        public Employee Employee { get; set; }
     }
 }

@@ -10,8 +10,10 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
 
 namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
 {
@@ -157,20 +159,38 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
 
             if (ModelState.IsValid)
             {
-                // This doesn't count login failures towards account lockout
-                // To enable password failures to trigger account lockout, set lockoutOnFailure: true
+                // Fetch the user first before attempting to sign in
+                var user = await _userManager.FindByEmailAsync(Input.Email);
+
+                if (user == null)
+                {
+                    ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+                    await SetLayoutData();
+                    return Page();
+                }
+
+                // Fetch the employee details using the user's ID or email (depending on how your employee data is mapped)
+                var employee = await _context.Employees.SingleOrDefaultAsync(e => e.Email == Input.Email);
+
+                // Check if the employee is marked as deleted
+                if (employee == null || employee.IsDeleted)
+                {
+                    ModelState.AddModelError(string.Empty, "This account is no longer active.");
+                    await SetLayoutData();
+                    return Page();
+                }
+
+                // Proceed with sign-in attempt since the employee is not deleted
                 var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, isPersistent: Input.RememberMe, lockoutOnFailure: false);
+
                 if (result.Succeeded)
                 {
-
-
                     _logger.LogInformation("User logged in.");
 
-                    // Fetch the user and their roles
-                    var user = await _userManager.FindByEmailAsync(Input.Email);
+                    // Fetch the user's roles
                     var roles = await _userManager.GetRolesAsync(user);
 
-                    // Redirect based on the user's role
+                    // Redirect based on roles
                     if (roles.Contains("Administrator"))
                     {
                         return LocalRedirect("/Admin");
@@ -185,7 +205,6 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
                     }
                     else
                     {
-                        // Default redirect for other roles or if no role is assigned
                         return LocalRedirect(returnUrl);
                     }
                 }
@@ -210,5 +229,7 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
             await SetLayoutData();
             return Page();
         }
+
+
     }
 }

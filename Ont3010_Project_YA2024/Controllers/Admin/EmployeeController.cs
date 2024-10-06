@@ -1,31 +1,40 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages;
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.admin;
+using System.Net.Mail;
+using System.Net.Mime;
 using System.Security.Cryptography;
 using System.Text;
 
+
 namespace Ont3010_Project_YA2024.Controllers.Admin
 {
-    [Authorize(Roles = "Administrator")]
+    //[Authorize(Roles = "Administrator")]
     public class EmployeeController : BaseController
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<IdentityUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly IEmailSender _emailSender;
+
         private readonly IWebHostEnvironment _webHostEnvironment; 
 
         public EmployeeController(BusinessService businessService, ApplicationDbContext context, UserManager<IdentityUser> userManager, RoleManager<IdentityRole> roleManager,
-                                  IWebHostEnvironment webHostEnvironment)
+                                  IWebHostEnvironment webHostEnvironment, IEmailSender emailSender)
                                    : base(businessService, context)
         {
             _context = context;
             _userManager = userManager;
             _roleManager = roleManager;
             _webHostEnvironment = webHostEnvironment;
+            _emailSender = emailSender;
         }
         private bool IsValidImage(IFormFile file)
         {
@@ -34,49 +43,73 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
             return allowedExtensions.Contains(extension) && file.Length <= 5 * 1024 * 1024; // 5 MB size limit
         }
         // GET: Employee Index
-       
-        public async Task<IActionResult> Index(string searchString, string sortOrder, int page = 1)
+
+
+        public async Task<IActionResult> Index(string searchString, string sortOrder, string sortDirection, int page = 1)
         {
             await SetLayoutData();
-            ViewData["CurrentSort"] = sortOrder;
-            ViewData["FirstNameSortParm"] = string.IsNullOrEmpty(sortOrder) ? "FirstName_desc" : "";
-            ViewData["LastNameSortParm"] = sortOrder == "LastName_asc" ? "LastName_desc" : "LastName_asc";
-            ViewData["RoleSortParm"] = sortOrder == "Role_asc" ? "Role_desc" : "Role_asc";
-            ViewData["DateOfHireSortParm"] = sortOrder == "DateOfHire_asc" ? "DateOfHire_desc" : "DateOfHire_asc";
 
-            var employees = _context.Employees
-                .Where(e => !e.IsDeleted); // Filter out soft-deleted employees
+            // Set default values
+            sortDirection = string.IsNullOrEmpty(sortDirection) ? "asc" : sortDirection;
+            sortOrder = string.IsNullOrEmpty(sortOrder) ? "FirstName" : sortOrder;
+
+            // Set ViewData
+            ViewData["CurrentSort"] = sortOrder;
+            ViewData["CurrentDirection"] = sortDirection;
+            ViewData["CurrentFilter"] = searchString;
+
+            // Query setup
+            var employees = _context.Employees.AsQueryable();
 
             // Search functionality
             if (!string.IsNullOrEmpty(searchString))
             {
-                employees = employees.Where(e => e.FirstName.Contains(searchString) || e.LastName.Contains(searchString) || e.Email.Contains(searchString) || e.Role.Contains(searchString));
+                var searchTerms = searchString.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                employees = employees.Where(e =>
+                    e.FirstName.Contains(searchString) ||
+                    e.LastName.Contains(searchString) ||
+                    (searchTerms.Length > 1 &&
+                     searchTerms.Any(term => e.FirstName.Contains(term)) &&
+                     searchTerms.Any(term => e.LastName.Contains(term)))
+                );
             }
 
-            // Sorting functionality
-            employees = sortOrder switch
-            {
-                "FirstName_desc" => employees.OrderByDescending(e => e.FirstName),
-                "LastName_asc" => employees.OrderBy(e => e.LastName),
-                "LastName_desc" => employees.OrderByDescending(e => e.LastName),
-                "Role_asc" => employees.OrderBy(e => e.Role),
-                "Role_desc" => employees.OrderByDescending(e => e.Role),
-                "DateOfHire_asc" => employees.OrderBy(e => e.DateOfHire),
-                "DateOfHire_desc" => employees.OrderByDescending(e => e.DateOfHire),
-                _ => employees.OrderBy(e => e.FirstName)
-            };
+            // Apply sorting
+            employees = SortEmployees(employees, sortOrder, sortDirection);
 
-            // Pagination functionality
+            // Pagination
             int pageSize = 10;
-            var pagedList = await employees.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+            var totalEmployees = await employees.CountAsync();
+            var pagedList = await employees
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
 
-            ViewData["SortOrder"] = sortOrder;
-            ViewData["CurrentFilter"] = searchString;
+            ViewBag.TotalPages = (int)Math.Ceiling(totalEmployees / (double)pageSize);
+            ViewBag.CurrentPage = page;
+
             return View(pagedList);
         }
 
+        private IQueryable<Employee> SortEmployees(IQueryable<Employee> employees, string sortOrder, string sortDirection)
+        {
+            var isAscending = sortDirection.ToLower() == "asc";
+
+            return sortOrder.ToLower() switch
+            {
+                "firstname" => isAscending ? employees.OrderBy(e => e.FirstName) : employees.OrderByDescending(e => e.FirstName),
+                "lastname" => isAscending ? employees.OrderBy(e => e.LastName) : employees.OrderByDescending(e => e.LastName),
+                "role" => isAscending ? employees.OrderBy(e => e.Role) : employees.OrderByDescending(e => e.Role),
+                "dateofhire" => isAscending ? employees.OrderBy(e => e.DateOfHire) : employees.OrderByDescending(e => e.DateOfHire),
+                _ => isAscending ? employees.OrderBy(e => e.FirstName) : employees.OrderByDescending(e => e.FirstName)
+            };
+        }
+
+
+
+
         // GET: Employee Create
-      
+
         public async Task<IActionResult> Create()
         {
             await SetLayoutData();
@@ -104,6 +137,10 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                 try
                 {
                     var generatedPassword = GenerateRandomPassword();
+                    var setting = await _businessService.GetSettingAsync();
+                    var business = await _businessService.GetBusinessAsync();
+                    string businessName = setting?.BusinessName ?? "Default Company Name";
+
                     var hireDate = DateTime.Now;
 
                     var newEmployee = new Employee
@@ -141,10 +178,64 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
                     if (result.Succeeded)
                     {
-                        await _userManager.AddToRoleAsync(identityUser, employee.Role);
+                        await _userManager.ConfirmEmailAsync(identityUser, await _userManager.GenerateEmailConfirmationTokenAsync(identityUser));
 
+                        await _userManager.AddToRoleAsync(identityUser, employee.Role);
                         _context.Employees.Add(newEmployee);
                         await _context.SaveChangesAsync();
+
+                        // Assuming you have a method to get the logo as byte array from your business settings
+                        byte[] businessLogoBytes = setting.BusinessLogo; // Already a byte array from your settings
+
+                        using (var memoryStream = new MemoryStream(businessLogoBytes))
+                        {
+                            // Create an image resource from the memory stream
+                            var imageResource = new LinkedResource(memoryStream, MediaTypeNames.Image.Jpeg)
+                            {
+                                ContentId = "business_logo", // This should match the cid in the email body
+                                TransferEncoding = TransferEncoding.Base64
+                            };
+
+                            var message = new MailMessage();
+                            message.From = new MailAddress(setting.ContactEmail); // Set your "from" email
+                            message.To.Add(employee.Email);
+                            message.Subject = "Welcome to the Team!";
+                            var htmlBody = $@"
+                                    <html>
+                                    <body style='font-family: Arial, sans-serif; text-align: center;'>
+                                        <div style='border: 1px solid #ddd; padding: 20px; border-radius: 5px;'>
+                                            <h2 style='color: #4CAF50;'>Welcome to {businessName}!</h2>
+                                            <p>Dear {employee.FirstName} {employee.LastName},</p>
+                                            <p>We are excited to have you as part of our team! Your account has been created successfully.</p>
+                                            <p><strong>Your Generated Password:</strong> <span style='color: #FF5733;'>{generatedPassword}</span></p>
+                                            <p>Please change your password after logging in to ensure your account's security.</p>
+                                            <p>If you have any questions or need assistance, feel free to reach out to us.</p>
+                                            <hr>
+                                        
+                                        </div>
+                                      <p style='margin-top: 20px;'>Best Regards,<br/>
+                                        {businessName} Team</p>
+                                        <p><a href='mailto:{setting.ContactEmail}'>{setting.ContactEmail}</a></p>
+                                        <p style='color: #FF0000;'><{businessName}</p>
+                                        <p style='color: #4CAF50;'><{business.Slogan}</p>
+                                        <p>{business.Street},{business.City},{business.PostalCode}</p>
+                                        <p>{business.StateProvince},{business.Country}</p>
+                                        <p>{setting.ContactPhone}</p>
+                                        <img src='cid:business_logo' alt='Business Logo' style='width: 100px; height: auto;' />
+                                    </body>
+                                    </html>";
+
+                            // Send the email
+                          
+
+                            var htmlView = AlternateView.CreateAlternateViewFromString(htmlBody, null, MediaTypeNames.Text.Html);
+                            htmlView.LinkedResources.Add(imageResource);
+
+                            message.AlternateViews.Add(htmlView);
+
+                            await _emailSender.SendEmailAsync(employee.Email, "Welcome to the Team!", htmlBody);
+                        }
+
 
                         TempData["generatedPassword"] = generatedPassword;
                         TempData["created"] = "Employee created successfully!";
@@ -188,19 +279,51 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                 return RedirectToAction(nameof(Index));
             }
 
-            var employee = await _context.Employees.AsNoTracking().FirstOrDefaultAsync(m => m.EmployeeId == id && !m.IsDeleted);
-
+            var employee = await _context.Employees.AsNoTracking().FirstOrDefaultAsync(m => m.EmployeeId == id);
             if (employee == null)
             {
                 TempData["Error"] = "Employee not found.";
                 return RedirectToAction(nameof(Index));
             }
+
+            // Initialize user properties with default values
+            employee.FirstName = "Unknown"; // Default value
+            employee.LastName = "User";      // Default value
+
+            // Check if ModifiedBy is not null or empty
+            if (!string.IsNullOrEmpty(employee.ModifiedBy))
+            {
+                // Retrieve the user details based on the ModifiedBy email
+                var user = await _userManager.FindByEmailAsync(employee.ModifiedBy);
+
+                if (user != null)
+                {
+                    // Fetch the employee details based on the email
+                    var employeeDetails = await _context.Employees
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(e => e.Email == employee.ModifiedBy && !e.IsDeleted);
+
+                    if (employeeDetails != null)
+                    {
+                        // Assign the FirstName and LastName from the employee model if they exist
+                        employee.FirstName = employeeDetails.FirstName;
+                        employee.LastName = employeeDetails.LastName;
+                    }
+                }
+            }
+
             await SetLayoutData();
             return View(employee);
         }
 
+
+
+
+
+
+
         // GET: Employee/Edit/5
-       
+
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -330,7 +453,6 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         // POST: Employee Delete Confirmation
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-       
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var employee = await _context.Employees.FindAsync(id);
@@ -344,6 +466,8 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
             {
                 await SetLayoutData();
                 employee.IsDeleted = true;
+                employee.ModifiedDate = DateTime.Now;              
+                employee.ModifiedBy = User.Identity.Name;          
                 _context.Employees.Update(employee);
                 await SetLayoutData();
                 await _context.SaveChangesAsync();
@@ -358,35 +482,48 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
             }
         }
 
-        // POST: Restore a soft-deleted employee
+        // POST: Employee/Restore/5
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Restore(int id)
         {
-            var employee = await _context.Employees.IgnoreQueryFilters().FirstOrDefaultAsync(e => e.EmployeeId == id && e.IsDeleted);
+            var employee = await _context.Employees.FirstOrDefaultAsync(e => e.EmployeeId == id);
+
             if (employee == null)
             {
-                TempData["Error"] = "Employee not found or not deleted.";
+                TempData["Error"] = "Employee not found.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (!employee.IsDeleted)
+            {
+                TempData["Error"] = "Employee is not deleted.";
                 return RedirectToAction(nameof(Index));
             }
 
             try
             {
+                // Restore the employee
                 employee.IsDeleted = false;
-                await SetLayoutData();
-                _context.Employees.Update(employee);
+                employee.ModifiedDate = DateTime.Now;
+                employee.ModifiedBy = User.Identity.Name;
                 await _context.SaveChangesAsync();
 
-                TempData["restored"] = "Employee restored successfully!";
-                 await SetLayoutData();
-                return RedirectToAction(nameof(Index));
+                TempData["Success"] = "Employee restored successfully!";
             }
             catch (DbUpdateException ex)
             {
                 TempData["Error"] = $"An error occurred while restoring the employee: {ex.Message}";
-                await SetLayoutData();
-                return RedirectToAction(nameof(Index));
             }
+            catch (Exception ex)
+            {
+                TempData["Error"] = $"An unexpected error occurred: {ex.Message}";
+            }
+
+            return RedirectToAction(nameof(Index));
         }
+
+
 
         private string GenerateRandomPassword()
         {

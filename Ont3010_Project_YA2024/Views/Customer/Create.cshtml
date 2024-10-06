@@ -11,6 +11,7 @@
         @TempData["Error"]
     </div>
 }
+<div class="customer-details-container">
 <h2 class="text-center">
     <i class="fas fa-user-plus"></i> Create Customer
 </h2>
@@ -247,7 +248,7 @@
         </form>
     </div>
 </div>
-
+</div>
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
@@ -403,6 +404,14 @@
 
     <style>
         /* Add custom styles for the form */
+        .customer-details-container {
+            background-color: #f8f9fa;
+            border: 1px solid #ced4da;
+            border-radius: .375rem;
+            padding: 10px;
+            margin: 10px 0;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
         .form-group.row {
             display: flex;
             flex-wrap: wrap;

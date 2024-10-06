@@ -1,4 +1,5 @@
 ﻿using Microsoft.DotNet.Scaffolding.Shared.Project;
+using Ont3010_Project_YA2024.Models.admin;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -16,8 +17,11 @@ namespace Ont3010_Project_YA2024.Models.CustomerLiaison
         [Required(ErrorMessage = "Fridge is required.")]
         public int FridgeId { get; set; }  // Convention handles this key relation.
 
-        [Display(Name = "Fridge Serial Number")]
+        [Required(ErrorMessage = "Employee is required.")]
+        public int EmployeeId { get; set; }
 
+
+        [Display(Name = "Fridge Serial Number")]
         public string? SerialNumber { get; set; }
 
         [Required(ErrorMessage = "Allocation Date is required.")]
@@ -54,6 +58,7 @@ namespace Ont3010_Project_YA2024.Models.CustomerLiaison
         public Customer Customer { get; set; }
 
         public Fridge Fridge { get; set; }
+        public Employee Employee { get; set; }
 
         public virtual ICollection<ProcessAllocation> ProcessAllocations { get; set; }
 

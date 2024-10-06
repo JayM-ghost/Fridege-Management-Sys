@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Models.InventoryLiaison;
+using Ont3010_Project_YA2024.Models;
+using Ont3010_Project_YA2024.Data.Helpers;
 
 [Authorize(Roles = "Administrator")]
 public class AdminController : BaseController
@@ -42,10 +45,56 @@ public class AdminController : BaseController
             return NotFound();
         }
 
-        // Pass the FirstName and LastName to the ViewData dictionary
-        ViewData["FirstName"] = employee.FirstName;
-        ViewData["LastName"] = employee.LastName;
+        // Retrieve dashboard data for Admin
+        var totalCustomers = await _context.Customers.CountAsync();
+        var totalFridges = await _context.Fridges.CountAsync(f => !f.IsDeleted);
+        var fridgesInStock = await _context.Fridges.CountAsync(f => f.IsInStock && !_context.ScrappedFridges.Any(sf => sf.FridgeId == f.FridgeId));
+        var fridgesScrapped = await _context.ScrappedFridges.CountAsync();
+        var totalPurchaseRequests = await _context.PurchaseRequests.CountAsync();
+        var approvedRequests = await _context.PurchaseRequests.CountAsync(r => r.Status == RequestStatus.Approved);
+        var pendingRequests = await _context.PurchaseRequests.CountAsync(r => r.Status == RequestStatus.Pending);
+        var processedAllocations = await _context.FridgeAllocations.CountAsync(a => a.IsProcessed);
+        var pendingAllocations = await _context.FridgeAllocations.CountAsync(a => !a.IsProcessed);
+        var totalEmployees = await _context.Employees.CountAsync(); // New line for total employees
 
-        return View();
+        var dashboardViewModel = new DashboardViewModel
+        {
+            FirstName = employee.FirstName,
+            LastName = employee.LastName,
+            TotalCustomers = totalCustomers,
+            TotalFridges = totalFridges,
+            FridgesInStock = fridgesInStock,
+            FridgesScrapped = fridgesScrapped,
+            TotalPurchaseRequests = totalPurchaseRequests,
+            ApprovedRequests = approvedRequests,
+            PendingRequests = pendingRequests,
+            ProcessedAllocations = processedAllocations,
+            PendingAllocations = pendingAllocations,
+            TotalEmployees = totalEmployees, // Set the total employees property
+            LastUpdated = DateTime.Now,
+            PurchaseRequests = await _context.PurchaseRequests.ToListAsync(),
+            FridgeAllocations = await _context.FridgeAllocations.ToListAsync(),
+            FridgesInStockList = await _context.Fridges
+                .Where(f => f.IsInStock && !f.IsScrapped && !f.IsDeleted)
+                .OrderBy(f => f.ModelType)
+                .ToListAsync(),
+            RecentActivities = await _context.FridgeAllocations // Placeholder, update as necessary
+                .OrderByDescending(fa => fa.AllocationDate)
+                .Take(5)
+                .ToListAsync()
+        };
+
+       
+       
+
+        // Add notifications to ViewBag for displaying in the view
+       
+        ViewBag.ShowPendingAllocationsAlert = pendingAllocations > 0;
+
+        _logger.LogInformation("Dashboard data retrieved for admin");
+
+        return View(dashboardViewModel);
     }
+
+
 }

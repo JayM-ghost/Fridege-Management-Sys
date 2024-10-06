@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Ont3010_Project_YA2024.Models.CustomerLiaison;
+using Ont3010_Project_YA2024.Models.InventoryLiaison;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -53,8 +55,8 @@ namespace Ont3010_Project_YA2024.Models.admin
         [Display(Name = "Password")]
         public string Password { get; set; }
 
-      
-         [Display(Name = "Profile Photo")]
+
+        [Display(Name = "Profile Photo")]
         public byte[]? ProfilePhoto { get; set; }
 
         [Required]
@@ -63,15 +65,20 @@ namespace Ont3010_Project_YA2024.Models.admin
 
         [Required]
         [Display(Name = "Created By")]
-        public string CreatedBy { get; set; } 
+        public string CreatedBy { get; set; }
 
         [Display(Name = "Modified Date")]
-        public DateTime? ModifiedDate { get; set; } 
+        public DateTime? ModifiedDate { get; set; }
 
         [Display(Name = "Modified By")]
-        public string? ModifiedBy { get; set; } 
-     
-        [Display(Name = "Is Deleted")]
+        public string? ModifiedBy { get; set; }
+
+        [Display(Name = "Deleted")]
         public bool IsDeleted { get; set; } = false;
+
+        public ICollection<FridgeAllocation> FridgeAllocations { get; set; }
+        public ICollection<PurchaseRequest> PurchaseRequests { get; set; }
+        public ICollection<ScrappedFridge> ScrappedFridges { get; set; }
+
     }
 }

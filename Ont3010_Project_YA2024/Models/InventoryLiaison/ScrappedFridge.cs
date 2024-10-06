@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Ont3010_Project_YA2024.Models.admin;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Ont3010_Project_YA2024.Models.InventoryLiaison
@@ -14,7 +15,9 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         [ForeignKey(nameof(Fridge))]
         public int FridgeId { get; set; }
 
-     
+        [Required(ErrorMessage = "Employee is required.")]
+        public int EmployeeId { get; set; }
+
         [Display(Name = "Fridge Serial Number")]
         public string? FridgeSerialNumber { get; set; }  // Nullable string
 
@@ -46,6 +49,7 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         [Display(Name = "Updated By")]
         public string? UpdatedBy { get; set; }
 
+        public Employee Employee { get; set; }
         // Navigation property
         public virtual Fridge Fridge { get; set; }
     }

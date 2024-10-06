@@ -3,9 +3,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Controllers.CustomerLiaison;
-using Ont3010_Project_YA2024.Models.InventoryLiaison; 
+using Ont3010_Project_YA2024.Models.InventoryLiaison;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Models;
+using Ont3010_Project_YA2024.Data.Helpers;
 
 namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 {

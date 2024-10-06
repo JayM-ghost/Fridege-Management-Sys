@@ -5,7 +5,7 @@
     ViewData["Title"] = "Edit Customer";
     Layout = ViewData["Layout"] as string;
 }
-
+<div class="customer-details-container">
 <h1 class="text-center">Edit Customer</h1>
 
 <hr />
@@ -236,7 +236,7 @@
         </form>
     </div>
 </div>
-
+</div>
 
 
 @section Scripts {
@@ -394,6 +394,14 @@
 
     <style>
         /* Add custom styles for the form */
+        .customer-details-container {
+            background-color: #f8f9fa;
+            border: 1px solid #ced4da;
+            border-radius: .375rem;
+            padding: 10px;
+            margin: 10px 0;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
         .form-group.row {
             display: flex;
             flex-wrap: wrap;

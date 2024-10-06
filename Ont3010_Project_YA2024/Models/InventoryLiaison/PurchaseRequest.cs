@@ -1,4 +1,5 @@
-﻿using Ont3010_Project_YA2024.Models.CustomerLiaison;
+﻿using Ont3010_Project_YA2024.Models.admin;
+using Ont3010_Project_YA2024.Models.CustomerLiaison;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -20,8 +21,12 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         [Required(ErrorMessage = "Fridge Type is required.")]
         public int FridgeId { get; set; }  // Foreign key to Fridge
 
+        [Required(ErrorMessage = "Employee is required.")]
+        public int EmployeeId { get; set; }
+
         [Required(ErrorMessage = "Fridge Model Type is required.")]
         public string FridgeModelType { get; set; }
+
 
         public string? SerialNumber { get; set; }
 
@@ -48,8 +53,10 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         [Required]
         [Display(Name = "Created By")]
         public string CreatedBy { get; set; }
+
         [Required]
         [Display(Name = "Status")]
+        [Column("RequestStatus")]  // Change the column name in the database
         public RequestStatus Status { get; set; }
 
         [Required]
@@ -58,5 +65,7 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
 
         // Navigation property
         public virtual Fridge Fridge { get; set; }
+
+        public Employee Employee { get; set; }
     }
 }

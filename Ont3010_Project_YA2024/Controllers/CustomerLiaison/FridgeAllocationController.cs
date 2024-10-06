@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.CustomerLiaison;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 
@@ -14,11 +15,97 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
 
         private readonly ApplicationDbContext _context;
 
-        public FridgeAllocationController(BusinessService businessService,ApplicationDbContext context)
+        public FridgeAllocationController(BusinessService businessService, ApplicationDbContext context)
              : base(businessService, context)
         {
             _context = context;
         }
+
+
+
+        public async Task<IActionResult> Index(string searchString, string sortOrder, string sortDirection, DateTime? allocationDate, int page = 1)
+        {
+            await SetLayoutData();
+
+            // Debug log to check if searchString is being received
+            Console.WriteLine($"Search String: '{searchString}'");
+
+            // Set default sorting values
+            sortDirection = string.IsNullOrEmpty(sortDirection) ? "asc" : sortDirection;
+            sortOrder = string.IsNullOrEmpty(sortOrder) ? "SerialNumber" : sortOrder;
+
+            // Set ViewData for current sort
+            ViewData["CurrentSort"] = sortOrder;
+            ViewData["CurrentDirection"] = sortDirection;
+            ViewData["CurrentFilter"] = searchString;
+            ViewData["CurrentAllocationDate"] = allocationDate;
+
+            // Retrieve allocations with search and sorting applied
+            var allocations = _context.FridgeAllocations
+                .Include(f => f.Customer)
+                .Include(f => f.Fridge)
+                .AsQueryable();
+
+            // Check if searchString is null or empty
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                var searchTerms = searchString.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+                // Update the allocation query to search for full names
+                allocations = allocations.Where(a =>
+                    a.Customer.FirstName.Contains(searchString) ||
+                    a.Customer.LastName.Contains(searchString) ||
+                    (searchTerms.Length > 1 &&
+                     searchTerms.All(term =>
+                         a.Customer.FirstName.Contains(term) ||
+                         a.Customer.LastName.Contains(term))) ||
+                    (searchTerms.Length == 1 &&
+                     (a.Customer.FirstName.Contains(searchTerms[0]) ||
+                      a.Customer.LastName.Contains(searchTerms[0]))) ||
+                    a.Fridge.FridgeId.ToString().Contains(searchString) // Optional: Search by Fridge ID
+                );
+            }
+
+
+            // Filter by allocation date if provided
+            if (allocationDate.HasValue)
+            {
+                allocations = allocations.Where(a => a.AllocationDate.Date == allocationDate.Value.Date);
+            }
+
+            // Apply sorting
+            allocations = SortFridgeAllocations(allocations, sortOrder, sortDirection);
+
+            // Pagination
+            int pageSize = 10;
+            var totalAllocations = await allocations.CountAsync();
+            var pagedList = await allocations
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            ViewBag.TotalPages = (int)Math.Ceiling(totalAllocations / (double)pageSize);
+            ViewBag.CurrentPage = page;
+
+            return View(pagedList);
+        }
+
+
+        private IQueryable<FridgeAllocation> SortFridgeAllocations(IQueryable<FridgeAllocation> allocations, string sortOrder, string sortDirection)
+        {
+            var isAscending = sortDirection.ToLower() == "asc";
+
+            return sortOrder.ToLower() switch
+            {
+                "serialnumber" => isAscending ? allocations.OrderBy(a => a.Fridge.SerialNumber) : allocations.OrderByDescending(a => a.Fridge.SerialNumber),
+                "fridgeid" => isAscending ? allocations.OrderBy(a => a.Fridge.FridgeId) : allocations.OrderByDescending(a => a.Fridge.FridgeId),
+                "allocationdate" => isAscending ? allocations.OrderBy(a => a.AllocationDate) : allocations.OrderByDescending(a => a.AllocationDate),
+                "customerfirstname" => isAscending ? allocations.OrderBy(a => a.Customer.FirstName) : allocations.OrderByDescending(a => a.Customer.FirstName),
+                "customerlastname" => isAscending ? allocations.OrderBy(a => a.Customer.LastName) : allocations.OrderByDescending(a => a.Customer.LastName),
+                _ => isAscending ? allocations.OrderBy(a => a.Fridge.SerialNumber) : allocations.OrderByDescending(a => a.Fridge.SerialNumber)
+            };
+        }
+
 
         // GET: FridgeAllocation/Create
         public async Task<IActionResult> Create()
@@ -57,6 +144,17 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(FridgeAllocation fridgeAllocation)
         {
+            var employeeId = _context.Employees
+               .Where(e => e.Email == User.Identity.Name) // Logic to get EmployeeId
+               .Select(e => e.EmployeeId)
+               .FirstOrDefault();
+
+            if (employeeId == 0)
+            {
+                ModelState.AddModelError("", "Employee ID is not valid.");
+                return View(fridgeAllocation); // Return view on error
+            }
+
             if (ModelState.IsValid)
             {
                 var customers = await _context.Customers
@@ -82,7 +180,8 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
                 ModelState.AddModelError("", "Fridge is either scrapped or does not exist.");
                 return View(fridgeAllocation); // Return view on error
             }
-
+            fridgeAllocation.SerialNumber = fridge.SerialNumber;
+            fridgeAllocation.EmployeeId = employeeId;
             fridgeAllocation.AllocationDate = DateTime.Now;
             fridgeAllocation.IsProcessed = false;
             fridgeAllocation.CreatedDate = DateTime.Now;
@@ -110,25 +209,33 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
             var fridgeAllocation = await _context.FridgeAllocations
                 .Include(f => f.Customer)
                 .Include(f => f.Fridge)
-                 .Include(f => f.ProcessAllocations)
+                .Include(f => f.ProcessAllocations)
+                .Include(f => f.Employee) // Include the Employee entity to access its properties
                 .FirstOrDefaultAsync(m => m.FridgeAllocationId == id);
+
             if (fridgeAllocation == null)
             {
                 return NotFound();
             }
+
+            // Initialize variables for employee name
+            string allocatedBy = "Unknown";
+
+            // Check if Employee is not null to get the full name
+            if (fridgeAllocation.Employee != null)
+            {
+                allocatedBy = $"{fridgeAllocation.Employee.FirstName} {fridgeAllocation.Employee.LastName}";
+            }
+
+            // Set the ViewBag or Model for the allocatedBy to be displayed in the view
+            ViewBag.AllocatedBy = allocatedBy;
+
             await SetLayoutData();
-            return View(fridgeAllocation);
+            return View(fridgeAllocation); // Return the original fridgeAllocation model, or you could pass a view model
         }
 
-        // GET: FridgeAllocation/Index
-        public async Task<IActionResult> Index()
-        {
-            await SetLayoutData();
-            var allocations = _context.FridgeAllocations
-                .Include(f => f.Customer)
-                .Include(f => f.Fridge);
 
-            return View(await allocations.ToListAsync());
-        }
+
+
     }
 }

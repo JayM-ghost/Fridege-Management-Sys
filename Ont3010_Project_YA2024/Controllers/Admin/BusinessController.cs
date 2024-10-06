@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.admin;
 using System.Linq;
 using System.Threading.Tasks;
@@ -35,6 +36,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                     Slogan = "Default Slogan",
                     Street = "Default Street",
                     City = "Default City",
+                    PostalCode = "0000",
                     StateProvince = "Default State",
                     Country = "Default Country",
                     ContactPerson = "Default Person",
@@ -72,6 +74,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                     existingBusiness.Slogan = business.Slogan;
                     existingBusiness.Street = business.Street;
                     existingBusiness.City = business.City;
+                    existingBusiness.PostalCode = business.PostalCode;
                     existingBusiness.StateProvince = business.StateProvince;
                     existingBusiness.Country = business.Country;
                     existingBusiness.ContactPerson = business.ContactPerson;

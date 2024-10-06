@@ -4,13 +4,6 @@
     ViewData["Title"] = "Edit Fridge";
     Layout = ViewData["Layout"] as string;
 }
-
-<h1 class="text-center custom-title">
-    <i class="fas fa-edit"></i> @ViewData["Title"]
-</h1>
-
-<h4 class="text-center">Fridge</h4>
-<hr />
 @if (TempData["updated"] != null)
 {
     <div class="alert alert-success" role="alert">
@@ -23,6 +16,13 @@
         @TempData["error"]
     </div>
 }
+<div class="container custom-container">
+<h1 class="text-center custom-title">
+    <i class="fas fa-edit"></i> @ViewData["Title"]
+</h1>
+
+<hr />
+
 <div class="row">
     <div class="col-md-8 offset-md-2">
         <form asp-action="Edit" method="post" enctype="multipart/form-data">
@@ -123,7 +123,7 @@
         </form>
     </div>
 </div>
-
+</div>
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
@@ -131,6 +131,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style>
+        .custom-container {
+            max-width: 900px; /* Increased width for better layout */
+            margin: auto;
+            background-color: #f8f9fa; /* Light background for contrast */
+            border-radius: 10px; /* Rounded corners */
+            padding: 20px; /* Padding for space */
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+        }
         .custom-title {
             color: #ffc107; /* Adjust as needed */
         }

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Controllers.Admin;
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
 
 namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
 {
@@ -74,7 +75,7 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
             var totalAllocated = fridgeAllocations.Count(fa => fa.IsProcessed);
             var totalPending = pendingAllocations;
             var totalInStock = fridgesInStock.Count;
-
+            ViewData["LastUpdated"] = DateTime.Now;
             ViewData["TotalAllocated"] = totalAllocated;
             ViewData["TotalPending"] = totalPending;
             ViewData["TotalInStock"] = totalInStock;

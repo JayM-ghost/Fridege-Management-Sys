@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 
 namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
@@ -18,29 +20,94 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         }
 
         // GET: ProcessAllocation/Index
-        public async Task<IActionResult> Index()
+        // GET: ProcessAllocation/Index
+        // GET: ProcessAllocation/Index
+        [HttpGet]
+        public async Task<IActionResult> Index(string searchString, string sortOrder, string sortDirection, int page = 1)
         {
-          
+            await SetLayoutData();
+
+            // Set default sorting values
+            sortDirection = string.IsNullOrEmpty(sortDirection) ? "asc" : sortDirection;
+            sortOrder = string.IsNullOrEmpty(sortOrder) ? "DeliveryPickupDate" : sortOrder;
+
+            // Set ViewData for current sort and filter
+            ViewData["CurrentSort"] = sortOrder;
+            ViewData["CurrentDirection"] = sortDirection;
+            ViewData["SearchString"] = searchString;
+
             var allocations = _context.FridgeAllocations
                 .Include(fa => fa.Customer)
                 .Include(fa => fa.Fridge)
-                .Where(fa => !fa.IsProcessed) // Show only unprocessed allocations
-                .Select(fa => new ProcessAllocation
-                {
-                    ProcessAllocationId = fa.FridgeAllocationId, // Unique ID for ProcessAllocation
-                    FridgeAllocationId = fa.FridgeAllocationId,
-                    CustomerName = fa.Customer.LastName, // Assume you want LastName for display
-                    FridgeId = fa.FridgeId,
-                    DeliveryPickupDate = fa.AllocationDate,
-                    SpecialInstructions = fa.SpecialInstructions,
-                    ApprovalStatus = fa.IsProcessed ? "Processed" : "Not Processed",
-                    ApprovalNote = "",  // No note at this stage
-                    FridgeAllocation = fa
-                })
-                .OrderByDescending(pa => pa.DeliveryPickupDate); // Optional: Sort by DeliveryPickupDate
-            await SetLayoutData();
-            return View(await allocations.ToListAsync());
+                .Where(fa => !fa.IsProcessed); // Show only unprocessed allocations
+
+            // Add search functionality
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                allocations = allocations.Where(fa =>
+                    fa.Customer.LastName.Contains(searchString) ||
+                    fa.Fridge.SerialNumber.Contains(searchString)); // Search by customer name or fridge serial
+            }
+
+            var processAllocations = allocations.Select(fa => new ProcessAllocation
+            {
+                ProcessAllocationId = fa.FridgeAllocationId,
+                FridgeAllocationId = fa.FridgeAllocationId,
+                CustomerName = fa.Customer.LastName,
+                CustomerId = fa.Customer.CustomerId,
+                SerialNumber = fa.Fridge.SerialNumber,
+                FridgeId = fa.FridgeId,
+                DeliveryPickupDate = fa.AllocationDate,
+                SpecialInstructions = fa.SpecialInstructions,
+                ApprovalStatus = fa.IsProcessed ? "Processed" : "Not Processed",
+                ApprovalNote = "",
+                FridgeAllocation = fa
+            });
+
+            // Apply sorting
+            processAllocations = SortProcessAllocations(processAllocations, sortOrder, sortDirection);
+
+            // Pagination
+            int pageSize = 10;
+            var totalAllocations = await processAllocations.CountAsync();
+            var pagedList = await processAllocations
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            // Set pagination data in ViewBag
+            ViewBag.TotalPages = (int)Math.Ceiling(totalAllocations / (double)pageSize);
+            ViewBag.CurrentPage = page;
+
+            return View(pagedList);
         }
+
+        // Method to sort process allocations
+        private IQueryable<ProcessAllocation> SortProcessAllocations(IQueryable<ProcessAllocation> allocations, string sortOrder, string sortDirection)
+        {
+            switch (sortOrder)
+            {
+                case "CustomerName":
+                    allocations = sortDirection == "asc" ? allocations.OrderBy(pa => pa.CustomerName) : allocations.OrderByDescending(pa => pa.CustomerName);
+                    break;
+                case "SerialNumber":
+                    allocations = sortDirection == "asc" ? allocations.OrderBy(pa => pa.SerialNumber) : allocations.OrderByDescending(pa => pa.SerialNumber);
+                    break;
+                case "FridgeId":
+                    allocations = sortDirection == "asc" ? allocations.OrderBy(pa => pa.FridgeId) : allocations.OrderByDescending(pa => pa.FridgeId);
+                    break;
+                case "DeliveryPickupDate":
+                    allocations = sortDirection == "asc" ? allocations.OrderBy(pa => pa.DeliveryPickupDate) : allocations.OrderByDescending(pa => pa.DeliveryPickupDate);
+                    break;
+                default:
+                    allocations = allocations.OrderByDescending(pa => pa.DeliveryPickupDate); // Default sort order
+                    break;
+            }
+            return allocations;
+        }
+
+
+
 
         // GET: ProcessAllocation/Process/5
         public async Task<IActionResult> Process(int? id)
@@ -64,7 +131,9 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                 ProcessAllocationId = fridgeAllocation.FridgeAllocationId,
                 FridgeAllocationId = fridgeAllocation.FridgeAllocationId,
                 CustomerName = fridgeAllocation.Customer.LastName,
+                CustomerId = fridgeAllocation.Customer.CustomerId,
                 FridgeId = fridgeAllocation.FridgeId,
+                SerialNumber = fridgeAllocation.Fridge.SerialNumber,
                 DeliveryPickupDate = fridgeAllocation.AllocationDate,
                 SpecialInstructions = fridgeAllocation.SpecialInstructions,
                 ApprovalStatus = "",  // Default to empty; user will select status
@@ -75,57 +144,70 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             return View(model);
         }
 
-      [HttpPost, ActionName("Process")]
-[ValidateAntiForgeryToken]
-public async Task<IActionResult> ProcessConfirmed(int id, [Bind("FridgeAllocationId,ApprovalStatus,ApprovalNote")] ProcessAllocation processAllocation)
-{
-    if (id != processAllocation.FridgeAllocationId)
-    {
-        return NotFound();
-    }
+        [HttpPost, ActionName("Process")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ProcessConfirmed(int id, [Bind("FridgeAllocationId,ApprovalStatus,ApprovalNote")] ProcessAllocation processAllocation)
+        {
+            if (id != processAllocation.FridgeAllocationId)
+            {
+                return NotFound();
+            }
 
-    var existingAllocation = await _context.FridgeAllocations
-        .Include(fa => fa.Customer)
-        .Include(fa => fa.Fridge)
-        .FirstOrDefaultAsync(fa => fa.FridgeAllocationId == id);
-        
-    if (existingAllocation == null)
-    {
-        return NotFound();
-    }
+            var existingAllocation = await _context.FridgeAllocations
+                .Include(fa => fa.Customer)
+                .Include(fa => fa.Fridge)
+                .FirstOrDefaultAsync(fa => fa.FridgeAllocationId == id);
 
-    // Ensure processAllocation is not null and its properties are valid
-    if (processAllocation == null)
-    {
-        return BadRequest("ProcessAllocation cannot be null");
-    }
+            if (existingAllocation == null)
+            {
+                return NotFound();
+            }
+            var employeeId = _context.Employees
+               .Where(e => e.Email == User.Identity.Name) // Logic to get EmployeeId
+               .Select(e => e.EmployeeId)
+               .FirstOrDefault();
 
-    existingAllocation.IsProcessed = true;
+            // Validate EmployeeId
+            if (employeeId == 0)
+            {
+                ModelState.AddModelError("", "Employee ID is not valid.");
+                ViewData["FridgeId"] = new SelectList(_context.Fridges.Where(f => !f.IsScrapped), "FridgeId", "SerialNumber", existingAllocation.FridgeId);
+                return View(processAllocation); // Return to the view with the error
+            }
+            // Ensure processAllocation is not null and its properties are valid
+            if (processAllocation == null)
+            {
+                return BadRequest("ProcessAllocation cannot be null");
+            }
 
-    var newProcessAllocation = new ProcessAllocation
-    {
-        FridgeAllocationId = processAllocation.FridgeAllocationId,
-        CustomerName = existingAllocation.Customer?.LastName ?? "Unknown", // Handle potential null
-        FridgeId = existingAllocation.FridgeId,
-        DeliveryPickupDate = existingAllocation.AllocationDate,
-        SpecialInstructions = existingAllocation.SpecialInstructions,
-        ApprovalStatus = processAllocation.ApprovalStatus,
-        ApprovalNote = processAllocation.ApprovalNote,
-        LastModifiedBy = User.Identity.Name,
-        LastModifiedDate = DateTime.Now,
-        FridgeAllocation = existingAllocation
-    };
+            existingAllocation.IsProcessed = true;
 
-    _context.ProcessAllocations.Add(newProcessAllocation);
-    _context.FridgeAllocations.Update(existingAllocation);
+            var newProcessAllocation = new ProcessAllocation
+            {
+                FridgeAllocationId = processAllocation.FridgeAllocationId,
+                CustomerId = existingAllocation.CustomerId, // Ensure this is set
+                CustomerName = existingAllocation.Customer?.LastName ?? "Unknown",
+                FridgeId = existingAllocation.FridgeId,
+                SerialNumber = existingAllocation.SerialNumber,
+                DeliveryPickupDate = existingAllocation.AllocationDate,
+                SpecialInstructions = existingAllocation.SpecialInstructions,
+                ApprovalStatus = processAllocation.ApprovalStatus,
+                ApprovalNote = processAllocation.ApprovalNote,
+                EmployeeId = employeeId,
+                LastModifiedBy = User.Identity.Name,
+                LastModifiedDate = DateTime.Now,
+                FridgeAllocation = existingAllocation
+            };
 
-    await SetLayoutData();
-    await _context.SaveChangesAsync();
+            _context.ProcessAllocations.Add(newProcessAllocation);
+            _context.FridgeAllocations.Update(existingAllocation);
 
-    TempData["processed"] = "Fridge Allocation processed successfully!";
-    return RedirectToAction(nameof(Index));
-}
+            await SetLayoutData();
+            await _context.SaveChangesAsync();
 
+            TempData["processed"] = "Fridge Allocation processed successfully!";
+            return RedirectToAction(nameof(Index));
+        }
 
         // GET: ProcessAllocation/Details/5
         public async Task<IActionResult> Details(int? id)

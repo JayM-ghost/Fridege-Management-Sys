@@ -13,6 +13,8 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
+using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
 
 namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
 {
@@ -20,11 +22,16 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
     {
         private readonly UserManager<IdentityUser> _userManager;
         private readonly IEmailSender _emailSender;
+        private readonly ApplicationDbContext _context;
+        private readonly BusinessService _businessService;
 
-        public ForgotPasswordModel(UserManager<IdentityUser> userManager, IEmailSender emailSender)
+        public ForgotPasswordModel(UserManager<IdentityUser> userManager, IEmailSender emailSender, ApplicationDbContext context,
+            BusinessService businessService)
         {
             _userManager = userManager;
-            _emailSender = emailSender;
+            _emailSender = emailSender; 
+            _context = context;
+            _businessService = businessService;
         }
 
         /// <summary>
@@ -48,7 +55,11 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
             [EmailAddress]
             public string Email { get; set; }
         }
-
+        public async Task<IActionResult> OnGetAsync()
+        {
+            await SetLayoutData();
+            return Page();
+        }
         public async Task<IActionResult> OnPostAsync()
         {
             if (ModelState.IsValid)
@@ -70,15 +81,60 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
                     values: new { area = "Identity", code },
                     protocol: Request.Scheme);
 
-                await _emailSender.SendEmailAsync(
-                    Input.Email,
-                    "Reset Password",
-                    $"Please reset your password by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+                try
+                {
+                    await _emailSender.SendEmailAsync(
+                        Input.Email,
+                        "Reset Password",
+                        $"Please reset your password by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+                }
+                catch (Exception ex)
+                {
+                    // Log the exception (consider using a logging framework)
+                    ModelState.AddModelError(string.Empty, "Unable to send email. Please try again later.");
+                    return Page();
+                }
+
 
                 return RedirectToPage("./ForgotPasswordConfirmation");
             }
 
+
+
+
+
             return Page();
+        }
+        private async Task SetLayoutData()
+        {
+            var business = await _businessService.GetBusinessAsync();
+            var setting = await _businessService.GetSettingAsync();
+
+            ViewData["BusinessName"] = setting?.BusinessName ?? "Default Name";
+            ViewData["ContactEmail"] = setting?.ContactEmail ?? "default@example.com";
+            ViewData["ContactPhone"] = setting?.ContactPhone ?? "000-000-0000";
+            ViewData["Address"] = $"{setting?.Business.Street}, {setting?.Business.City}, {setting?.Business.StateProvince}, {setting?.Business.Country}";
+            ViewData["Slogan"] = business?.Slogan ?? "Your business slogan goes here.";
+
+            if (setting?.BusinessLogo != null)
+            {
+                string businessLogoBase64 = Convert.ToBase64String(setting.BusinessLogo);
+                ViewData["BusinessLogo"] = $"data:image/jpeg;base64,{businessLogoBase64}";
+            }
+            else
+            {
+                ViewData["BusinessLogo"] = "/path/to/default/logo.png"; // Provide a default logo path if needed
+            }
+
+            if (setting?.CoverPhoto != null)
+            {
+                string coverPhotoBase64 = Convert.ToBase64String(setting.CoverPhoto);
+                ViewData["CoverPhoto"] = $"data:image/jpeg;base64,{coverPhotoBase64}";
+            }
+            else
+            {
+                ViewData["CoverPhoto"] = "/path/to/default/cover/photo.jpg"; // Provide a default cover photo path if needed
+            }
         }
     }
 }

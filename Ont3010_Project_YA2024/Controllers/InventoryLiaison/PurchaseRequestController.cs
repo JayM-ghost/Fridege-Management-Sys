@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 
 namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
@@ -19,14 +20,30 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         }
 
         // GET: PurchaseRequest
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int page = 1)
         {
             await SetLayoutData();
-            var purchaseRequests = await _context.PurchaseRequests
+
+            // Define the page size
+            int pageSize = 10;
+
+            // Get the total number of purchase requests from the database
+            var totalAllocations = await _context.PurchaseRequests.CountAsync();
+
+            // Retrieve the paginated list of purchase requests
+            var pagedList = await _context.PurchaseRequests
                 .Include(p => p.Fridge) // Include the Fridge navigation property
+                .Skip((page - 1) * pageSize) // Skip the items for the previous pages
+                .Take(pageSize) // Take the items for the current page
                 .ToListAsync();
-            return View(purchaseRequests);
+
+            // Set pagination data in ViewBag
+            ViewBag.TotalPages = (int)Math.Ceiling(totalAllocations / (double)pageSize);
+            ViewBag.CurrentPage = page;
+
+            return View(pagedList); // Pass the paginated list to the view
         }
+
 
         // GET: PurchaseRequest/Details/5
         public async Task<IActionResult> Details(int? id)
@@ -62,6 +79,20 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         {
             if (!ModelState.IsValid)
             {
+                var employeeId = _context.Employees
+             .Where(e => e.Email == User.Identity.Name)
+             .Select(e => e.EmployeeId)
+             .FirstOrDefault();
+
+                if (employeeId <= 0)
+                {
+                    ModelState.AddModelError("", "Employee ID is not valid.");
+                    ViewData["FridgeId"] = new SelectList(_context.Fridges.Where(f => f.IsInStock), "FridgeId", "ModelType", purchaseRequest.FridgeId);
+                    await SetLayoutData();
+                    return View(purchaseRequest);
+                }
+
+                purchaseRequest.EmployeeId = employeeId;
                 purchaseRequest.CreatedBy = User.Identity.Name;
                 purchaseRequest.CreatedDate = DateTime.Now;
                 _context.Add(purchaseRequest);

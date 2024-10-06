@@ -1,4 +1,5 @@
-﻿using Ont3010_Project_YA2024.Models.CustomerLiaison;
+﻿using Ont3010_Project_YA2024.Models.admin;
+using Ont3010_Project_YA2024.Models.CustomerLiaison;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -19,6 +20,10 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         [StringLength(100, ErrorMessage = "Customer Name cannot exceed 100 characters.")]
         public string CustomerName { get; set; }
         public int CustomerId { get; set; }
+
+        [Required(ErrorMessage = "Employee is required.")]
+        public int EmployeeId { get; set; }
+
         [Required]
         [Display(Name = "Fridge ID")]
         [ForeignKey(nameof(Fridge))]
@@ -55,6 +60,6 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         public virtual FridgeAllocation FridgeAllocation { get; set; }
         public virtual Fridge Fridge { get; set; }
         public Customer Customer { get; set; }
-       
+        public Employee Employee { get; set; }
     }
 }

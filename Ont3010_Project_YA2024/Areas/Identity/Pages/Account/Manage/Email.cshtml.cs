@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.admin;
 
 namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
@@ -34,7 +35,7 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
             BusinessService businessService) // Add BusinessService to constructor
         {
             _userManager = userManager;
-            _signInManager = signInManager;
+            _signInManager = signInManager; 
             _emailSender = emailSender;
             _context = context;
             _businessService = businessService; // Initialize BusinessService
@@ -166,7 +167,7 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
                     Input.NewEmail,
                     "Confirm your email",
                     $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
-
+             
                 StatusMessage = "Confirmation link to change email sent. Please check your email.";
                 return RedirectToPage();
             }
@@ -211,7 +212,7 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
                 email,
                 "Confirm your email",
                 $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
-
+           
             StatusMessage = "Verification email sent. Please check your email.";
             return RedirectToPage();
         }

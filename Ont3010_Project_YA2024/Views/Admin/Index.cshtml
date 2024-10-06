@@ -3,8 +3,218 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Administrator Home Page.</p>
-    <p>Welcome, @ViewData["FirstName"] @ViewData["LastName"]!</p>
+<div class="container mt-5">
+    <div class="card shadow-lg p-4 mb-5 bg-white rounded">
+        <div class="container-fluid my-4">
+            <div class="card shadow-lg p-4 mb-5 bg-white rounded">
+                <div class="text-center mb-4">
+                    <h1 class="display-4">Administrator Dashboard</h1>
+                    <p class="lead">Welcome, @Model.FirstName @Model.LastName!</p>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row mb-4">
+                <div class="col-lg-12">
+                    <div class="btn-group" role="group" aria-label="Quick Actions">
+                        <a href="@Url.Action("Index", "Employee")" class="btn btn-primary">Manage Employees</a>
+                        <a href="@Url.Action("Index", "Customer")" class="btn btn-primary">Manage Customer</a>
+                        <a href="@Url.Action("Index", "Fridge")" class="btn btn-secondary">Manage Fridges</a>
+                     @*    <a href="@Url.Action("Index", "FridgeAllocations")" class="btn btn-success">Manage Allocations</a> *@
+                        <a href="@Url.Action("Index", "AdminReporting")" class="btn btn-info">View Reports</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Recent Notifications -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="mb-4">Recent Notifications</h2>
+                    <div class="list-group">
+                        @if (ViewBag.RecentNotifications != null && ((List<Notification>)ViewBag.RecentNotifications).Any())
+                        {
+                            @foreach (var notification in (List<Notification>)ViewBag.RecentNotifications)
+                            {
+                                <a href="#" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h5 class="mb-1">@notification.Title</h5>
+                                        <small>@notification.Date.ToString("g")</small>
+                                    </div>
+                                    <p class="mb-1">@notification.Message</p>
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <div class="list-group-item text-center">No recent notifications available.</div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="row mb-4">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card border-primary shadow-sm rounded-lg">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">Total Employee</h5>
+                            <h3 class="card-text display-4">@Model.TotalEmployees</h3>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <small class="text-muted">Last updated: @Model.LastUpdated</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card bg-light border-primary shadow-sm">
+                        <div class="card-body text-center">
+                            <h4 class="card-title">Total Customers</h4>
+                            <h3 class="card-text display-4">@Model.TotalCustomers</h2>
+
+                        </div>
+                        <div class="card-footer bg-light">
+                            <small class="text-muted">Last updated: @Model.LastUpdated</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card border-danger shadow-sm rounded-lg">
+                        <div class="card-body">
+                            <h5 class="card-title text-danger">Pending Allocations</h5>
+                            <h3 class="card-text display-4">@Model.PendingAllocations</h3>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <small class="text-muted">Last updated: @Model.LastUpdated</small>
+                        </div>
+                    </div>
+                </div>
+                @*  <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card border-info shadow-sm rounded-lg">
+                <div class="card-body">
+                <h5 class="card-title text-info">Completed Reports</h5>
+                <h3 class="card-text display-4">@Model.CompletedReports"</h3>
+                </div>
+                <div class="card-footer bg-light">
+                <small class="text-muted">Last updated: @Model.LastUpdated</small>
+                </div>
+                </div>
+                </div> *@
+            </div>
+            <div class="row mb-4">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card border-primary shadow-sm rounded-lg">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">Total Fridges</h5>
+                            <h3 class="card-text display-4">@Model.TotalFridges</h3>
+                            <p class="text-muted">Total number of fridges in inventory.</p>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <small class="text-muted">Last updated: @Model.LastUpdated</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card border-success shadow-sm rounded-lg">
+                        <div class="card-body">
+                            <h5 class="card-title text-success">Fridges in Stock</h5>
+                            <h3 class="card-text display-4">@Model.FridgesInStock</h3>
+                            <p class="text-muted">Number of fridges currently in stock.</p>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <small class="text-muted">Last updated: @Model.LastUpdated</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card border-danger shadow-sm rounded-lg">
+                        <div class="card-body">
+                            <h5 class="card-title text-danger">Fridges Scrapped</h5>
+                            <h3 class="card-text display-4">@Model.FridgesScrapped</h3>
+                            <p class="text-muted">Number of fridges marked as scrapped.</p>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <small class="text-muted">Last updated: @Model.LastUpdated</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card border-info shadow-sm rounded-lg">
+                        <div class="card-body">
+                            <h5 class="card-title text-info">Total Purchase Requests</h5>
+                            <h3 class="card-text display-4">@Model.TotalPurchaseRequests</h3>
+                            <p class="text-muted">Total number of purchase requests.</p>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <small class="text-muted">Last updated: @Model.LastUpdated</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Recent Activities -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-4">Recent Activities</h2>
+            <div class="list-group">
+                @if (ViewData["RecentActivities"] is List<Ont3010_Project_YA2024.Models.AdminActivity> recentActivities)
+                {
+                    @foreach (var activity in recentActivities)
+                    {
+                        <a href="#" class="list-group-item list-group-item-action flex-column align-items-start">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">Activity @activity.ActivityId</h5>
+                                <small>@activity.Date.ToString()</small>
+                            </div>
+                            <p class="mb-1">Note: @activity.Description</p>
+                            <small>Status: <span class="badge bg-primary">@activity.Status</span></small>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="list-group-item text-center">No recent activities available.</div>
+                }
+            </div>
+        </div>
+    </div>
 </div>
+  </div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <style>
+        .welcome-card {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+
+        .btn-group .btn {
+            margin-right: 10px;
+        }
+
+        .notification-list-item {
+            border-bottom: 1px solid #dee2e6;
+            padding: 10px;
+            background-color: #ffffff;
+        }
+
+            .notification-list-item:last-child {
+                border-bottom: none;
+            }
+
+        .card {
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-footer {
+            background-color: #f8f9fa;
+        }
+
+        .badge {
+            font-size: 0.9rem;
+        }
+    </style>
+}

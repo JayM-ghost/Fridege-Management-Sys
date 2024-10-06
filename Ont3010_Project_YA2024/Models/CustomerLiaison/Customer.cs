@@ -104,7 +104,7 @@ namespace Ont3010_Project_YA2024.Models.CustomerLiaison
 
         [Display(Name = "Modified By")]
         public string? ModifiedBy { get; set; }
-
+        public bool HasAllocations => FridgeAllocations?.Any() == true || ProcessAllocations?.Any() == true;
         [Display(Name = "Is Deleted")]
         public bool IsDeleted { get; set; } = false;
 

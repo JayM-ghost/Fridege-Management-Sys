@@ -2,263 +2,205 @@
     ViewData["Title"] = "Customer Liaison Dashboard";
     Layout = "~/Views/Shared/_CustomerLiaisonLayout.cshtml";
 }
-
-
 <div class="containers mt-5">
     <!-- Welcome Message -->
     <div class="card shadow-lg p-4 mb-5 bg-white rounded">
-        <!-- Summary Cards Section -->
-        <div class="text-center mb-4">
-            <h1 class="display-4">Customer Liaison Dashboard</h1>
-            <p class="lead">Welcome, @ViewData["FirstName"] @ViewData["LastName"]!</p>
-        </div>
-        <div class="row mb-4">
-            <div class="col-md-6 col-lg-4 mb-3">
-                <div class="card bg-primary text-white shadow-lg rounded-lg">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Total Customers</h5>
-                        <p class="card-text display-4">
-                            @if (ViewData["TotalCustomers"] != null)
+        <div class="container-fluid my-4">
+            <!-- Header -->
+            <header class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="display-4">Customer Liaison Dashboard</h1>
+                <div>
+                    <button class="btn btn-primary" onclick="location.href='@Url.Action("Create", "FridgeAllocation")'">Add New Allocation</button>
+                </div>
+            </header>
+
+            <!-- Overview Cards -->
+            <section class="row mb-4">
+                <!-- Total Customers -->
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card bg-light border-primary shadow-sm">
+                        <div class="card-body text-center">
+                            <h4 class="card-title">Total Customers</h4>
+                            <h2 class="card-text text-primary">@ViewData["TotalCustomers"]</h2>
+                            <i class="fas fa-users fa-3x text-primary"></i>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <small class="text-muted">Last updated: @((DateTime)ViewData["LastUpdated"])</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Allocations -->
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card bg-light border-warning shadow-sm">
+                        <div class="card-body text-center">
+                            <h4 class="card-title">Pending Allocations</h4>
+                            <h2 class="card-text text-warning">@ViewData["PendingAllocations"]</h2>
+                            <i class="fas fa-exclamation-triangle fa-3x text-warning"></i>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <small class="text-muted">Last updated: @((DateTime)ViewData["LastUpdated"])</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fridges In Stock -->
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card bg-light border-success shadow-sm">
+                        <div class="card-body text-center">
+                            <h4 class="card-title">Fridges In Stock</h4>
+                            <h2 class="card-text text-success">@ViewData["TotalFridges"]</h2>
+                            <i class="fas fa-cube fa-3x text-success"></i>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <small class="text-muted">Last updated: @((DateTime)ViewData["LastUpdated"])</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Processed Requests -->
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card bg-light border-info shadow-sm">
+                        <div class="card-body text-center">
+                            <h4 class="card-title">Processed Requests</h4>
+                            <h2 class="card-text text-info">@ViewData["TotalAllocated"]</h2>
+                            <i class="fas fa-check-circle fa-3x text-info"></i>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <small class="text-muted">Last updated: @((DateTime)ViewData["LastUpdated"])</small>>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Allocations Table -->
+            <section class="mb-4">
+                <h2 class="mb-4">Recent Allocations</h2>
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Fridge Model</th>
+                                <th>Condition</th>
+                                <th>Allocation Date</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewData["FridgeAllocations"] is List<Ont3010_Project_YA2024.Models.CustomerLiaison.FridgeAllocation> fridgeAllocations)
                             {
-                                @ViewData["TotalCustomers"]
+                                @foreach (var allocation in fridgeAllocations)
+                                {
+                                    <tr>
+                                        <td>@allocation.Customer?.BusinessName</td>
+                                        <td>@allocation.Fridge?.ModelType</td>
+                                        <td>@allocation.Fridge?.Condition</td>
+                                        <td>@allocation.AllocationDate.ToShortDateString()</td>
+                                        <td>@allocation.Quantity</td>
+                                        <td>
+                                            @if (allocation.IsProcessed)
+                                            {
+                                                <span class="badge bg-success">Processed</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">Pending</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
                             }
                             else
                             {
-                                <span>Data not available</span>
+                                <tr>
+                                    <td colspan="6" class="text-center">No recent allocations available.</td>
+                                </tr>
                             }
-                        </p>
-                        <i class="fas fa-users fa-3x mt-3"></i>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Recent Activities -->
+            <section class="mb-4">
+                <h2 class="mb-4">Recent Activities</h2>
+                <div class="list-group">
+                    @if (ViewData["RecentActivities"] is List<Ont3010_Project_YA2024.Models.InventoryLiaison.ProcessAllocation> recentActivities)
+                    {
+                        @foreach (var activity in recentActivities)
+                        {
+                            <a href="#" class="list-group-item list-group-item-action flex-column align-items-start">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h5 class="mb-1">Activity @activity.ProcessAllocationId</h5>
+                                    <small>@activity.LastModifiedDate.ToString()</small>
+                                </div>
+                                <p class="mb-1">Note: @activity.ApprovalNote</p>
+                                <small>Status: <span class="badge bg-primary">Processed</span></small>
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div class="list-group-item text-center">No recent activities available.</div>
+                    }
+                </div>
+            </section>
+
+            <!-- Fridge Allocation Trends -->
+            <section>
+                <h2 class="mb-4">Fridge Allocation Trends</h2>
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <canvas id="allocationTrendsChart" style="width: 40px; height: 200px;"></canvas> <!-- Adjust the size as needed -->
                     </div>
                 </div>
-            </div>
-            <div class="col-md-6 col-lg-4 mb-3">
-                <div class="card bg-warning text-dark shadow-lg rounded-lg">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Pending Allocations</h5>
-                        <p class="card-text display-4">
-                            @if (ViewData["PendingAllocations"] != null)
-                            {
-                                @ViewData["PendingAllocations"]
-                            }
-                            else
-                            {
-                                <span>Data not available</span>
-                            }
-                        </p>
-                        <i class="fas fa-tasks fa-3x mt-3"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Flowchart Section -->
-        <h3 class="mt-5 mb-3 text-center text-muted">Process Flowchart</h3>
-        <div class="card mb-4 shadow-lg rounded-lg">
-            <div class="card-body">
-                <div id="flowchartContainer">
-                    <!-- Flowchart will be rendered here -->
-                </div>
-            </div>
-        </div>
 
-        <!-- Fridge Allocations Section -->
-        <h3 class="mt-5 mb-3 text-center">Fridge Allocations</h3>
-        <div class="scrollable-section">
-            <div class="row">
-                @if (ViewData["FridgeAllocations"] != null)
-                {
-                    foreach (var allocation in ViewData["FridgeAllocations"] as List<Ont3010_Project_YA2024.Models.CustomerLiaison.FridgeAllocation>)
-                    {
-                        <div class="col-md-6 col-lg-4 mb-3">
-                            <div class="card border-primary shadow-lg rounded-lg">
-                                <div class="card-body">
-                                    <h5 class="card-title">Customer: @allocation.Customer?.BusinessName</h5>
-                                    <p><strong>Fridge Model:</strong> @allocation.Fridge?.ModelType </p>
-                                    <p><strong>Condition:</strong> @allocation.Fridge?.Condition </p>
-                                    <p><strong>Allocation Date:</strong> @allocation.AllocationDate.ToShortDateString()</p>
-                                    <p><strong>Duration:</strong> @allocation.Duration months</p>
-                                    <p><strong>Quantity:</strong> @allocation.Quantity</p>
-                                    <p>
-                                        <strong>Processed:</strong>
-                                        @if (allocation.IsProcessed)
-                                        {
-                                            <span class="badge bg-success">Yes</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-danger">No</span>
-                                        }
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                }
-                else
-                {
-                    <p>No fridge allocations available</p>
-                }
-            </div>
-        </div>
-
-        <!-- Fridges In Stock Section -->
-        <h3 class="mt-5 mb-3 text-center">Fridges In Stock</h3>
-        <div class="scrollable-section">
-            <div class="row">
-                <div class="col-md-12 mb-3 text-center">
-                    <div class="card border-secondary shadow-lg rounded-lg">
-                        <div class="card-body">
-                            <h5 class="card-title">Total Fridges In Stock</h5>
-                            <h2 class="card-text display-4">
-                                @if (ViewData["TotalFridges"] != null)
-                                {
-                                    @ViewData["TotalFridges"]
-                                }
-                                else
-                                {
-                                    <span>Data not available</span>
-                                }
-                            </h2>
-                        </div>
-                    </div>
-                </div>
-                @if (ViewData["FridgesInStock"] != null)
-                {
-                    foreach (var fridge in ViewData["FridgesInStock"] as List<Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge>)
-                    {
-                        <div class="col-md-6 col-lg-4 mb-3">
-                            <div class="card border-secondary shadow-lg rounded-lg">
-                                <div class="card-body">
-                                    <h5 class="card-title">Fridge Model: @fridge.ModelType</h5>
-                                    <p><strong>Condition:</strong> @fridge.Condition</p>
-                                    <p><strong>Supplier Name:</strong> @fridge.SupplierName</p>
-                                    <p><strong>Serial Number:</strong> @fridge.SerialNumber</p>
-                                    <p><strong>Quantity In Stock:</strong> 1</p> <!-- Assuming each fridge record represents one unit in stock -->
-                                </div>
-                            </div>
-                        </div>
-                    }
-                }
-                else
-                {
-                    <p>No fridges in stock</p>
-                }
-            </div>
-        </div>
-
-        <!-- Recent Activities Section -->
-        <h3 class="mt-5 mb-3 text-center">Recent Activities</h3>
-        <div class="scrollable-section">
-            <div class="row">
-                @if (ViewData["RecentActivities"] != null)
-                {
-                    foreach (var activity in ViewData["RecentActivities"] as List<Ont3010_Project_YA2024.Models.InventoryLiaison.ProcessAllocation>)
-                    {
-                        <div class="col-md-6 col-lg-4 mb-3">
-                            <div class="card border-info shadow-lg rounded-lg">
-                                <div class="card-body">
-                                    <h5 class="card-title">Activity</h5>
-                                    <p><strong>Note:</strong> @activity.ApprovalNote</p>
-                                    <p><strong>Date:</strong> @(activity.LastModifiedDate.HasValue ? activity.LastModifiedDate.Value.ToString("g") : "N/A")</p>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                }
-                else
-                {
-                    <p>No recent activities</p>
-                }
-            </div>
-        </div>
-
-        <!-- Optional Chart.js Section -->
-        <h3 class="mt-5 mb-3 text-center">Fridge Allocation Statistics</h3>
-        <div class="card mb-4 shadow-lg rounded-lg">
-            <div class="card-body">
-                <canvas id="allocationChart"></canvas>
-            </div>
+            </section>
         </div>
     </div>
 </div>
-@section Styles {
-    <style>
-        .scrollable-section {
-            max-height: 400px; /* Adjust height as needed */
-            overflow-y: auto;
-            padding: 15px;
-        }
-
-        .containers {
-            max-width: 900px;
-            margin: auto;
-            padding: 20px;
-        }
-
-        h1 {
-            font-family: 'Poppins', sans-serif;
-            font-weight: bold;
-            color: #343a40;
-            margin-bottom: 30px;
-        }
-
-        .card {
-            background-color: #f8f9fa;
-            border: none;
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
-        }
-
-        .card-title {
-            font-size: 1.5rem;
-            font-weight: 500;
-            color: #495057;
-        }
-    </style>
-}
-
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
-
-    <!-- Mermaid.js Initialization -->
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-    <script>
-        mermaid.initialize({ startOnLoad: true });
-
-        document.addEventListener('DOMContentLoaded', function () {
-            var flowchartContainer = document.getElementById('flowchartContainer');
-            flowchartContainer.innerHTML = `
-                                graph TD
-                                A[Customer Requests Fridge] --> B[Check Availability]
-                                B --> C{Available?}
-                                C -->|Yes| D[Allocate Fridge]
-                                C -->|No| E[Notify Customer]
-                                D --> F[Update Records]
-                                E --> F
-                            `;
-            mermaid.init(undefined, flowchartContainer);
-        });
-    </script>
-
-    <!-- Chart.js Initialization -->
+    <!-- Chart.js Script -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        var ctx = document.getElementById('allocationChart').getContext('2d');
-        var allocationChart = new Chart(ctx, {
+        var ctx = document.getElementById('allocationTrendsChart').getContext('2d');
+        var allocationTrendsChart = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['Allocation 1', 'Allocation 2', 'Allocation 3'],
+                labels: ['Allocated', 'Pending', 'In Stock'],
                 datasets: [{
-                    label: 'Number of Allocations',
-                    data: [12, 19, 3], // Sample data; replace with actual data
-                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                    borderColor: 'rgba(75, 192, 192, 1)',
+                    label: 'Fridge Allocation Overview',
+                    data: [@ViewData["TotalAllocated"], @ViewData["TotalPending"], @ViewData["TotalInStock"]],
+                    backgroundColor: ['rgba(54, 162, 235, 0.5)', 'rgba(255, 159, 64, 0.5)', 'rgba(75, 192, 192, 0.5)'],
+                    borderColor: ['rgba(54, 162, 235, 1)', 'rgba(255, 159, 64, 1)', 'rgba(75, 192, 192, 1)'],
                     borderWidth: 1
                 }]
             },
             options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return context.dataset.label + ': ' + context.raw;
+                            }
+                        }
+                    }
+                },
                 scales: {
+                    x: {
+                        beginAtZero: true
+                    },
                     y: {
                         beginAtZero: true
                     }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.admin;
 using System;
 using System.Threading.Tasks;
@@ -23,7 +24,7 @@ public class BaseController : Controller
         ViewBag.BusinessName = setting?.BusinessName ?? "Default Name";
         ViewBag.ContactEmail = setting?.ContactEmail ?? "default@example.com";
         ViewBag.ContactPhone = setting?.ContactPhone ?? "000-000-0000";
-        ViewBag.Address = $"{setting?.Business.Street}, {setting?.Business.City}, {setting?.Business.StateProvince}, {setting?.Business.Country}"; // if iwant to use the whole address
+        ViewBag.Address = $"{setting?.Business.Street}, {setting?.Business.City},  {setting?.Business.PostalCode}, {setting?.Business.StateProvince}, {setting?.Business.Country}"; // if iwant to use the whole address
         ViewBag.Street = setting?.Business.Street ?? "Default Street";
         ViewBag.City = setting?.Business.City ?? "Default City";
         ViewBag.StateProvince = setting?.Business.StateProvince ?? "Default Province";
@@ -49,5 +50,7 @@ public class BaseController : Controller
         {
             ViewBag.CoverPhoto = "/path/to/default/cover/photo.jpg"; // Provide a default cover photo path if needed
         }
+
+
     }
 }

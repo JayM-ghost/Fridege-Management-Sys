@@ -1,4 +1,4 @@
-﻿@using Ont3010_Project_YA2024.Data
+﻿@using Ont3010_Project_YA2024.Data.Helpers
 @using Ont3010_Project_YA2024.Models.admin
 @inject BusinessService BusinessService
 
@@ -7,6 +7,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="@ViewBag.BusinessLogo" type="image/x-icon" />
     <title>@ViewData["Title"] - @ViewBag.BusinessName</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -17,7 +18,7 @@
     <header>
         <nav class="navbar navbar-expand-lg navbar-light bg-custom navbar-dark shadow-sm mb-4">
             <div class="container">
-                <a class="navbar-brand d-flex flex-column align-items-start" asp-area="" asp-controller="Home" asp-action="Index">
+                <a class="navbar-brand d-flex flex-column align-items-start" >
                     <div class="d-flex align-items-center">
                         <img src="@ViewBag.BusinessLogo" alt="Business Logo" class="business-logo">
                         <div class="d-flex flex-column">
@@ -31,6 +32,9 @@
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <ul class="navbar-nav ms-auto">
+                        <li class="nav-item ms-3">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
                         <li class="nav-item ms-3">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="About">About</a>
                         </li>
@@ -47,7 +51,9 @@
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Services">Services</a>
                         </li>
                         <li class="nav-item ms-3">
-                            <partial name="_LoginPartial" />
+                            <a class="btn btn-primary" id="login" asp-area="Identity" asp-page="/Account/Login">
+                                <i class="fa-solid fa-sign-in-alt"></i> Login
+                            </a>
                         </li>
                     </ul>
                 </div>

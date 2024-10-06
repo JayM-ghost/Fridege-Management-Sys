@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
+using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 
 namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
@@ -13,7 +14,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 
         private readonly ApplicationDbContext _context;
 
-        public ScrappedFridgeController(BusinessService businessService ,ApplicationDbContext context)
+        public ScrappedFridgeController(BusinessService businessService, ApplicationDbContext context)
              : base(businessService, context)
         {
             _context = context;
@@ -21,12 +22,71 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 
         // GET: ScrappedFridge
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string searchString,int? fridgeId, DateTime? scrapeDate, string sortOrder, string sortDirection, int page = 1)
         {
             await SetLayoutData();
-            var scrappedFridges = _context.ScrappedFridges.Include(s => s.Fridge);
-            return View(await scrappedFridges.ToListAsync());
+
+            // Set default sorting values
+            sortDirection = string.IsNullOrEmpty(sortDirection) ? "asc" : sortDirection;
+            sortOrder = string.IsNullOrEmpty(sortOrder) ? "ScrapeDate" : sortOrder;
+
+            // Set ViewData for current sort and filter
+            ViewData["CurrentSort"] = sortOrder;
+            ViewData["CurrentDirection"] = sortDirection;
+            ViewData["CurrentFridgeId"] = fridgeId;
+            ViewData["CurrentScrapeDate"] = scrapeDate?.ToString("yyyy-MM-dd"); // Format the date for display
+           
+            // Retrieve all scrapped fridges with their Fridge details included
+            var scrappedFridgesQuery = _context.ScrappedFridges.Include(s => s.Fridge).AsQueryable();
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                scrappedFridgesQuery = scrappedFridgesQuery.Where(f =>
+                    f.Fridge.SerialNumber.Contains(searchString) || // Access SerialNumber from Fridge entity
+                    f.FridgeId.ToString() == searchString);
+            }
+            // Search functionality
+            if (fridgeId.HasValue)
+            {
+                scrappedFridgesQuery = scrappedFridgesQuery.Where(s => s.Fridge.FridgeId == fridgeId.Value);
+            }
+
+            if (scrapeDate.HasValue)
+            {
+                scrappedFridgesQuery = scrappedFridgesQuery.Where(s => s.CreatedDate.Date == scrapeDate.Value.Date);
+            }
+
+            // Apply sorting
+            scrappedFridgesQuery = SortScrappedFridges(scrappedFridgesQuery, sortOrder, sortDirection);
+
+            // Pagination
+            int pageSize = 10;
+            var totalFridges = await scrappedFridgesQuery.CountAsync();
+            var pagedList = await scrappedFridgesQuery
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            // Set pagination data in ViewBag
+            ViewBag.TotalPages = (int)Math.Ceiling(totalFridges / (double)pageSize);
+            ViewBag.CurrentPage = page;
+
+            return View(pagedList);
         }
+
+        // Sorting function
+        private IQueryable<ScrappedFridge> SortScrappedFridges(IQueryable<ScrappedFridge> scrappedFridges, string sortOrder, string sortDirection)
+        {
+            var isAscending = sortDirection.ToLower() == "asc";
+
+            return sortOrder.ToLower() switch
+            {
+                "fridgeid" => isAscending ? scrappedFridges.OrderBy(s => s.Fridge.FridgeId) : scrappedFridges.OrderByDescending(s => s.Fridge.FridgeId),
+                "scrapedate" => isAscending ? scrappedFridges.OrderBy(s => s.CreatedDate) : scrappedFridges.OrderByDescending(s => s.CreatedDate),
+                _ => isAscending ? scrappedFridges.OrderBy(s => s.CreatedDate) : scrappedFridges.OrderByDescending(s => s.CreatedDate)
+            };
+        }
+
+
 
         // GET: ScrappedFridge/Create
         [HttpGet]
@@ -57,8 +117,20 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                     scrappedFridge.CreatedBy = User.Identity.Name;
                     scrappedFridge.CreatedDate = DateTime.Now;
                     scrappedFridge.ScrapDate = DateTime.Now;
-                    _context.ScrappedFridges.Add(scrappedFridge);
 
+                    scrappedFridge.EmployeeId = _context.Employees
+                    .Where(e => e.Email == User.Identity.Name) // or another logic
+                    .Select(e => e.EmployeeId)
+                   .FirstOrDefault();
+
+                    // Validate EmployeeId
+                    if (scrappedFridge.EmployeeId == 0)
+                    {
+                        ModelState.AddModelError("", "Employee ID is not valid.");
+                        ViewData["FridgeId"] = new SelectList(_context.Fridges.Where(f => !f.IsScrapped), "FridgeId", "SerialNumber", scrappedFridge.FridgeId);
+                        return View(scrappedFridge);
+                    }
+                    _context.ScrappedFridges.Add(scrappedFridge);
                     await _context.SaveChangesAsync();
                     return RedirectToAction(nameof(Index));
                 }
@@ -68,6 +140,32 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 
             ViewData["FridgeId"] = new SelectList(_context.Fridges.Where(f => !f.IsScrapped), "FridgeId", "SerialNumber", scrappedFridge.FridgeId);
             return View(scrappedFridge);
+        }
+
+
+        [HttpPost, ActionName("Restore")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Restore(int id, string serialNumber)
+        {
+            var fridge = await _context.Fridges
+                .FirstOrDefaultAsync(m => m.FridgeId == id && m.SerialNumber == serialNumber);
+
+            if (fridge != null)
+            {
+                // Mark the fridge as deleted
+                fridge.IsScrapped = false;// This indicates the fridge is 'soft deleted'
+                fridge.LastModifiedBy = User.Identity.Name;
+                fridge.LastModifiedDate = DateTime.Now;
+
+                _context.Update(fridge);
+                await _context.SaveChangesAsync();
+
+                TempData["deleted"] = "Fridge deleted successfully!";
+            }
+
+
+            await SetLayoutData();
+            return RedirectToAction(nameof(Index));
         }
 
     }

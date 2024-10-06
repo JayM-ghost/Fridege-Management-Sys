@@ -4,7 +4,7 @@
     ViewData["Title"] = "Delete Fridge";
     Layout = ViewData["Layout"] as string;
 }
-
+<div class="container custom-container">
 <h1 class="text-center custom-title">
     <i class="fas fa-trash-alt"></i> @ViewData["Title"]
 </h1>
@@ -92,9 +92,92 @@
         <dd class="col-sm-9 custom-dd">
             @Html.DisplayFor(model => model.Note)
         </dd>
+        <dt class="col-sm-3 custom-dd">@Html.DisplayNameFor(model => model.LastModifiedBy)</dt>
+        <dd class="col-sm-9">
+            @if (Model.Employee != null && !string.IsNullOrEmpty(Model.LastModifiedBy))
+            {
+                <span>@Model.Employee.FirstName @Model.Employee.LastName</span>
+            }
+            else
+            {
+                <span>Not yet modified</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3 custom-dd">Last Modified Date</dt>
+        <dd class="col-sm-9 custom-dt">
+            @if (Model.LastModifiedDate == null || Model.LastModifiedDate == default(DateTime))
+            {
+                <span>Not yet modified</span>
+            }
+            else
+            {
+                @Model.LastModifiedDate?.ToString("g")
+            }
+        </dd>
+
+        <dt class="col-sm-3 custom-dd">Fridge Status</dt>
+        <dd class="col-sm-9 custom-dt">
+            @if (Model.IsDeleted)
+            {
+                <span class="fridge-status deleted">Deleted</span>
+            }
+            else if (Model.IsScrapped)
+            {
+                <span class="fridge-status scrapped">Scrapped</span>
+            }
+            else if (Model.IsAllocated)
+            {
+                <span class="fridge-status allocated">Allocated</span>
+            }
+            else if (Model.IsInStock)
+            {
+                <span class="fridge-status in-stock">In Stock</span>
+            }
+            else
+            {
+                <span class="fridge-status out-of-stock">Out of Stock</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3 custom-dd">Allocated By</dt>
+        <dd class="col-sm-9 custom-dt">
+            @if (ViewBag.AllocatedBy != null && ViewBag.AllocatedBy != "Unknown")
+            {
+                <span>@ViewBag.AllocatedBy</span>
+            }
+            else
+            {
+                <span>Not yet allocated</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3 custom-dd">Allocated To</dt>
+        <dd class="col-sm-9 custom-dt">
+            @if (ViewBag.CustomerName != null && ViewBag.CustomerName != "Unknown")
+            {
+                <span>@ViewBag.CustomerName</span>
+            }
+            else
+            {
+                <span>No customer allocated</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3 custom-dd">Allocation Date</dt>
+        <dd class="col-sm-9 custom-dt">
+            @if (ViewBag.AllocationDate == null || ViewBag.AllocationDate == default(DateTime))
+            {
+                <span>Not allocated yet</span>
+            }
+            else
+            {
+                @ViewBag.AllocationDate.ToString("g") <!-- Formats the date for display -->
+            }
+        </dd>
     </dl>
 </div>
-
+</div>
 <form asp-action="Delete" method="post" class="text-center custom-buttons mt-3">
     <input type="hidden" asp-for="FridgeId" />
     <input type="hidden" asp-for="SerialNumber" />
@@ -113,6 +196,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style>
+        .custom-container {
+            max-width: 900px; /* Increased width for better layout */
+            margin: auto;
+            background-color: #f8f9fa; /* Light background for contrast */
+            border-radius: 10px; /* Rounded corners */
+            padding: 20px; /* Padding for space */
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+        }
         .custom-title {
             color: #dc3545;
         }
