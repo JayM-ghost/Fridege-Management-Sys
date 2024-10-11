@@ -270,51 +270,56 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
 
         // GET: Employee Details
-        public async Task<IActionResult> Details(int? id)
+       public async Task<IActionResult> Details(int? id)
+{
+    if (id == null)
+    {
+        TempData["Error"] = "Employee ID is not provided.";
+        await SetLayoutData();
+        return RedirectToAction(nameof(Index));
+    }
+
+    var employee = await _context.Employees.AsNoTracking().FirstOrDefaultAsync(m => m.EmployeeId == id);
+    if (employee == null)
+    {
+        TempData["Error"] = "Employee not found.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Additional properties to store ModifiedBy employee's information
+    string modifiedByFirstName = "Unknown";
+    string modifiedByLastName = "User";
+
+    // Check if ModifiedBy is not null or empty
+    if (!string.IsNullOrEmpty(employee.ModifiedBy))
+    {
+        // Retrieve the user details based on the ModifiedBy email
+        var user = await _userManager.FindByEmailAsync(employee.ModifiedBy);
+
+        if (user != null)
         {
-            if (id == null)
+            // Fetch the employee details based on the email
+            var employeeDetails = await _context.Employees
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e => e.Email == employee.ModifiedBy && !e.IsDeleted);
+
+            if (employeeDetails != null)
             {
-                TempData["Error"] = "Employee ID is not provided.";
-                await SetLayoutData();
-                return RedirectToAction(nameof(Index));
+                // Assign the FirstName and LastName for the ModifiedBy user
+                modifiedByFirstName = employeeDetails.FirstName;
+                modifiedByLastName = employeeDetails.LastName;
             }
-
-            var employee = await _context.Employees.AsNoTracking().FirstOrDefaultAsync(m => m.EmployeeId == id);
-            if (employee == null)
-            {
-                TempData["Error"] = "Employee not found.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            // Initialize user properties with default values
-            employee.FirstName = "Unknown"; // Default value
-            employee.LastName = "User";      // Default value
-
-            // Check if ModifiedBy is not null or empty
-            if (!string.IsNullOrEmpty(employee.ModifiedBy))
-            {
-                // Retrieve the user details based on the ModifiedBy email
-                var user = await _userManager.FindByEmailAsync(employee.ModifiedBy);
-
-                if (user != null)
-                {
-                    // Fetch the employee details based on the email
-                    var employeeDetails = await _context.Employees
-                        .AsNoTracking()
-                        .FirstOrDefaultAsync(e => e.Email == employee.ModifiedBy && !e.IsDeleted);
-
-                    if (employeeDetails != null)
-                    {
-                        // Assign the FirstName and LastName from the employee model if they exist
-                        employee.FirstName = employeeDetails.FirstName;
-                        employee.LastName = employeeDetails.LastName;
-                    }
-                }
-            }
-
-            await SetLayoutData();
-            return View(employee);
         }
+    }
+
+    // Pass ModifiedBy info via ViewBag or a view model
+    ViewBag.ModifiedByFirstName = modifiedByFirstName;
+    ViewBag.ModifiedByLastName = modifiedByLastName;
+
+    await SetLayoutData();
+    return View(employee);
+}
+
 
 
 

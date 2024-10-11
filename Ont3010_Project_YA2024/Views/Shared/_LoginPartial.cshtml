@@ -1,6 +1,7 @@
 ﻿@using Ont3010_Project_YA2024.Data
 @using Microsoft.AspNetCore.Identity
 @using Ont3010_Project_YA2024.Models.admin
+@using Ont3010_Project_YA2024.Models.CustomerLiaison
 
 @using Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
 @using Microsoft.EntityFrameworkCore
@@ -115,6 +116,30 @@
                                     <i class="fa-solid fa-home"></i> Home
                                 </a>
                             </li>
+                        }
+                        else if (User.IsInRole("Purchasing Manager"))
+                        {
+                            <a asp-controller="PurchasingManager" asp-action="Index" asp-route-id="@employee.EmployeeId" class="nav-link">
+                                <i class="fa-solid fa-home"></i> Home
+                            </a>
+                        }
+                        else if (User.IsInRole("Fault Technician"))
+                        {
+                            <a asp-controller="FaultTechnician" asp-action="Index" asp-route-id="@employee.EmployeeId" class="nav-link">
+                                <i class="fa-solid fa-home"></i> Home
+                            </a>
+                        }
+                        else if (User.IsInRole("Maintenance Technician"))
+                        {
+                            <a asp-controller="MaintenanceTechnician" asp-action="Index" asp-route-id="@employee.EmployeeId" class="nav-link">
+                                <i class="fa-solid fa-home"></i> Home
+                            </a>
+                        }
+                        else if (User.IsInRole("Customer"))
+                        {
+                            <a asp-controller="CustomerCon" asp-action="Index" asp-route-id="@employee.EmployeeId" class="nav-link">
+                                <i class="fa-solid fa-home"></i> Home
+                            </a>
                         }
 
 

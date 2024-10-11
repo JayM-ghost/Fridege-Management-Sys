@@ -14,6 +14,23 @@
         <div class="col-md-8 offset-md-2">
             <h4 class="text-dark mb-4">Customer Details</h4>
             <div class="bg-light p-4 rounded shadow-sm">
+                    <div class="col-md-4 mb-4 text-center">
+                        <div class="profile-photo-container mb-3">
+                            @if (Model.ProfilePhoto != null && Model.ProfilePhoto.Length > 0)
+                            {
+                                // Convert byte array to Base64 string
+                                var base64String = Convert.ToBase64String(Model.ProfilePhoto);
+                                var imgSrc = $"data:image/png;base64,{base64String}"; // Adjust MIME type if needed
+
+                                <img src="@imgSrc" class="img-thumbnail" style="max-width: 200px; max-height: 200px;" alt="Profile Photo" />
+                            }
+                            else
+                            {
+                                <img src="~/images/adminIcons/Profile.png" class="img-thumbnail" style="max-width: 200px; max-height: 200px;" alt="Default Profile Photo" />
+                            }
+                        </div>
+                        
+                    </div>
                 <dl class="row">
                     <dt class="col-sm-4 fw-bold">
                         @Html.DisplayNameFor(model => model.FirstName)

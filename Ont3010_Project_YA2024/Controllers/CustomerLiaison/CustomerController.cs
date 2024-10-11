@@ -123,7 +123,6 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Customer customer)
         {
-
             if (ModelState.IsValid)
             {
                 SetLayoutBasedOnRole();
@@ -143,6 +142,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
                 var generatedPassword = GenerateRandomPassword();
 
+                // Create new customer object
                 var newCustomer = new Customer
                 {
                     FirstName = customer.FirstName,
@@ -167,17 +167,46 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                     IsDeleted = false
                 };
 
-
+                // Add the customer to the database
                 _context.Customers.Add(newCustomer);
                 await _context.SaveChangesAsync();
 
-                TempData["created"] = "Customer created successfully!";
-                return RedirectToAction(nameof(Index));
+                // Assign the customer to the "Customer" role using UserManager
+                var identityUser = new IdentityUser
+                {
+                    UserName = customer.EmailAddress,
+                    Email = customer.EmailAddress
+                };
+
+                // Create user in Identity system with generated password
+                var createUserResult = await _userManager.CreateAsync(identityUser, generatedPassword);
+                if (createUserResult.Succeeded)
+                {
+                    // Confirm the user's email automatically to avoid the "account is not active" issue
+                    var emailConfirmationToken = await _userManager.GenerateEmailConfirmationTokenAsync(identityUser);
+                    await _userManager.ConfirmEmailAsync(identityUser, emailConfirmationToken);
+
+                    // Assign the "Customer" role to the new user
+                    var addRoleResult = await _userManager.AddToRoleAsync(identityUser, "Customer");
+
+                    if (addRoleResult.Succeeded)
+                    {
+                        TempData["created"] = "Customer created and role assigned successfully!";
+                        return RedirectToAction(nameof(Index));
+                    }
+                    else
+                    {
+                        TempData["Error"] = "Customer created, but there was an issue assigning the role.";
+                    }
+                }
+                else
+                {
+                    TempData["Error"] = "There was an issue creating the user in the system.";
+                }
             }
             catch (DbUpdateException dbEx)
             {
                 TempData["Error"] = $"A database error occurred while creating the customer: {dbEx.Message}";
-                // Log the detailed error (dbEx) for further analysis
                 if (dbEx.InnerException != null)
                 {
                     TempData["Error"] += $" Inner exception: {dbEx.InnerException.Message}";
@@ -186,13 +215,15 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
             catch (Exception ex)
             {
                 TempData["Error"] = $"An unexpected error occurred while creating the customer: {ex.Message}";
-                // Log the detailed error (ex) for further analysis
             }
 
             SetLayoutBasedOnRole();
             await SetLayoutData(); // Ensure layout data is set before rendering the view with errors
             return View(customer);
         }
+
+
+
 
         public async Task<IActionResult> Details(int? id)
         {

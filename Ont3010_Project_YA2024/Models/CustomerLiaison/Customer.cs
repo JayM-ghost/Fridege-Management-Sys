@@ -34,6 +34,9 @@ namespace Ont3010_Project_YA2024.Models.CustomerLiaison
         [Display(Name = "Phone Number")]
         public string PhoneNumber { get; set; }
 
+        [Display(Name = "Profile Photo")]
+        public byte[]? ProfilePhoto { get; set; }
+
         [StringLength(50, ErrorMessage = "Business Role cannot exceed 50 characters.")]
         [Display(Name = "Business Role")]
         public string BusinessRole { get; set; }
@@ -86,18 +89,17 @@ namespace Ont3010_Project_YA2024.Models.CustomerLiaison
         [Display(Name = "Country")]
         public string Country { get; set; }
 
-        [Required(ErrorMessage = "Password is required.")]
+      
         [StringLength(256, ErrorMessage = "Password cannot exceed 256 characters.")]
         [Display(Name = "Password")]
-        public string Password { get; set; }
+        public string? Password { get; set; }
 
         [Required(ErrorMessage = "Created Date is required.")]
         [Display(Name = "Created Date")]
         public DateTime CreatedDate { get; set; } = DateTime.Now;
 
-        [Required(ErrorMessage = "Created By is required.")]
         [Display(Name = "Created By")]
-        public string CreatedBy { get; set; }
+        public string? CreatedBy { get; set; }
 
         [Display(Name = "Modified Date")]
         public DateTime? ModifiedDate { get; set; }

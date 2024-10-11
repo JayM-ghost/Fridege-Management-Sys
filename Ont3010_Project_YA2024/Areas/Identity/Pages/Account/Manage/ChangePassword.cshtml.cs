@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.admin;
-
+using Ont3010_Project_YA2024.Models.CustomerLiaison;
 
 namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
 {
@@ -38,8 +38,12 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
             _context = context;
             _businessService = businessService; // Initialize BusinessService
         }
+
         public Employee Employee { get; set; }
         public int EmployeeId { get; set; } // Property to hold the Employee ID
+        public Customer Customer { get; set; } // Property to hold the Customer object
+        public int CustomerId { get; set; } // Property to hold the Customer ID
+
         [BindProperty]
         public InputModel Input { get; set; }
 
@@ -80,14 +84,25 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
             }
 
             // Assuming there's a way to link IdentityUser to Employee
+            // Load Employee data
             Employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
-
             if (Employee == null)
             {
-                return NotFound($"Unable to load employee data for user with ID '{user.Id}'.");
+                // Optionally, you might want to log this or handle it differently
+                // Log or set a message indicating the employee was not found
+            }
+            else
+            {
+                EmployeeId = Employee.EmployeeId; // Set the Employee ID
             }
 
-            EmployeeId = Employee.EmployeeId; // Set the Employee ID
+            // Load Customer data
+            Customer = await _context.Customers.FirstOrDefaultAsync(c => c.EmailAddress == user.Email);
+            if (Customer == null)
+            {
+                return NotFound($"Unable to load customer data for user with ID '{user.Id}'.");
+            }
+            CustomerId = Customer.CustomerId; // Assign the CustomerId
 
             await SetLayoutData(); // Call SetLayoutData method
             return Page();
@@ -138,9 +153,11 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
                 return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
             }
 
+            // Attempt to change the user's password
             var changePasswordResult = await _userManager.ChangePasswordAsync(user, Input.OldPassword, Input.NewPassword);
             if (!changePasswordResult.Succeeded)
             {
+                // Log each error and add to the model state for display
                 foreach (var error in changePasswordResult.Errors)
                 {
                     ModelState.AddModelError(string.Empty, error.Description);
@@ -148,19 +165,32 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
                 return Page();
             }
 
-            //Update Employee table password here
-           var employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
+            // Update the Employee table password here
+            var employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
             if (employee != null)
             {
                 employee.Password = Input.NewPassword; // Update password in Employee table
-                await _context.SaveChangesAsync();
+                _context.Employees.Update(employee); // Mark as updated
             }
 
+            // Update the Customer table password here
+            var customer = await _context.Customers.FirstOrDefaultAsync(c => c.EmailAddress == user.Email);
+            if (customer != null)
+            {
+                customer.Password = Input.NewPassword; // Update password in Customer table
+                _context.Customers.Update(customer); // Mark as updated
+            }
+
+            // Save changes to both tables
+            await _context.SaveChangesAsync();
+
+            // Refresh sign-in to apply new password
             await _signInManager.RefreshSignInAsync(user);
             _logger.LogInformation("User changed their password successfully.");
             StatusMessage = "Your password has been changed.";
 
             return RedirectToPage();
         }
+
     }
 }

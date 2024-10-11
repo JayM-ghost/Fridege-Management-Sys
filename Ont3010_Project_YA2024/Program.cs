@@ -137,7 +137,22 @@ app.MapControllerRoute(
     name: "fridgeDelete",
     pattern: "Fridge/Delete/{id}/{serialNumber?}",
     defaults: new { controller = "Fridge", action = "Delete" });
-
+app.MapControllerRoute(
+    name: "Fault Technician",
+    pattern: "Fault Technician/{action=Index}/{id?}",
+    defaults: new { controller = "Fault Technician" });
+app.MapControllerRoute(
+    name: "Customer",
+    pattern: "Customer/{action=Index}/{id?}",
+    defaults: new { controller = "Customer" });
+app.MapControllerRoute(
+    name: "Maintenance Technician",
+    pattern: "Maintenance Technician/{action=Index}/{id?}",
+    defaults: new { controller = "Maintenance Technician" });
+app.MapControllerRoute(
+    name: "Purchasing Manager",
+    pattern: "Purchasing Manager/{action=Index}/{id?}",
+    defaults: new { controller = "Purchasing Manager" });
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

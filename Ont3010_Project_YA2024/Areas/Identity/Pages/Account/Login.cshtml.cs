@@ -96,6 +96,7 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
 
         public async Task OnGetAsync(string returnUrl = null)
         {
+            await _signInManager.SignOutAsync();
             if (User.Identity.IsAuthenticated)
             {
                 // Redirect to the home page if the user is already authenticated
@@ -159,7 +160,7 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
 
             if (ModelState.IsValid)
             {
-                // Fetch the user first before attempting to sign in
+                // Fetch the user by email first
                 var user = await _userManager.FindByEmailAsync(Input.Email);
 
                 if (user == null)
@@ -169,18 +170,21 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
                     return Page();
                 }
 
-                // Fetch the employee details using the user's ID or email (depending on how your employee data is mapped)
+                // Fetch the employee details using the user's email
                 var employee = await _context.Employees.SingleOrDefaultAsync(e => e.Email == Input.Email);
 
-                // Check if the employee is marked as deleted
-                if (employee == null || employee.IsDeleted)
+                // Fetch the customer details using the user's email
+                var customer = await _context.Customers.SingleOrDefaultAsync(c => c.EmailAddress == Input.Email);
+
+                // Check if the employee exists and is active, or if the customer exists and is active
+                if ((employee == null || employee.IsDeleted) && (customer == null || customer.IsDeleted))
                 {
                     ModelState.AddModelError(string.Empty, "This account is no longer active.");
                     await SetLayoutData();
                     return Page();
                 }
 
-                // Proceed with sign-in attempt since the employee is not deleted
+                // Proceed with sign-in attempt for active users (either employee or customer)
                 var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, isPersistent: Input.RememberMe, lockoutOnFailure: false);
 
                 if (result.Succeeded)
@@ -190,7 +194,7 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
                     // Fetch the user's roles
                     var roles = await _userManager.GetRolesAsync(user);
 
-                    // Redirect based on roles
+                    // Redirect based on roles (add more roles if necessary)
                     if (roles.Contains("Administrator"))
                     {
                         return LocalRedirect("/Admin");
@@ -202,6 +206,22 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
                     else if (roles.Contains("Inventory Liaison"))
                     {
                         return LocalRedirect("/InventoryLiaison");
+                    }
+                    else if (roles.Contains("Customer"))
+                    {
+                        return LocalRedirect("/CustomerCon");
+                    }
+                    else if (roles.Contains("Fault Technician"))
+                    {
+                        return LocalRedirect("/FaultTechnician");
+                    }
+                    else if (roles.Contains("Maintenance Technician"))
+                    {
+                        return LocalRedirect("/MaintenanceTechnician");
+                    }
+                    else if (roles.Contains("Purchasing Manager"))
+                    {
+                        return LocalRedirect("/PurchasingManager");
                     }
                     else
                     {
@@ -229,7 +249,6 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
             await SetLayoutData();
             return Page();
         }
-
 
     }
 }

@@ -16,6 +16,7 @@ using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.admin;
+using Ont3010_Project_YA2024.Models.CustomerLiaison;
 
 namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
 {
@@ -42,7 +43,10 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
         }
 
         public Employee Employee { get; set; }
-        public int EmployeeId { get; set; } // Property to hold the Employee ID
+        public int EmployeeId { get; set; }
+
+        public Customer Customer { get; set; }
+        public int CustomerId { get; set; }
         public string Email { get; set; }
 
         public bool IsEmailConfirmed { get; set; }
@@ -83,20 +87,32 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
             }
 
             await LoadAsync(user);
-            // Assuming there's a way to link IdentityUser to Employee
-            Employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
 
+            // Load Employee data
+            Employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
             if (Employee == null)
             {
-                return NotFound($"Unable to load employee data for user with ID '{user.Id}'.");
+                // Optionally, you might want to log this or handle it differently
+                // Log or set a message indicating the employee was not found
+            }
+            else
+            {
+                EmployeeId = Employee.EmployeeId; // Set the Employee ID
             }
 
-            EmployeeId = Employee.EmployeeId; // Set the Employee ID
+            // Load Customer data
+            Customer = await _context.Customers.FirstOrDefaultAsync(c => c.EmailAddress == user.Email);
+            if (Customer == null)
+            {
+                return NotFound($"Unable to load customer data for user with ID '{user.Id}'.");
+            }
+            CustomerId = Customer.CustomerId; // Assign the CustomerId
 
             await SetLayoutData(); // Call SetLayoutData method
 
             return Page();
         }
+
 
         private async Task SetLayoutData()
         {
@@ -147,6 +163,16 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
             var email = await _userManager.GetEmailAsync(user);
             if (Input.NewEmail != email)
             {
+                // Check if the new email is already in use
+                var existingUser = await _userManager.FindByEmailAsync(Input.NewEmail);
+                if (existingUser != null)
+                {
+                    ModelState.AddModelError(string.Empty, "Email is already in use.");
+                    await LoadAsync(user);
+                    return Page();
+                }
+
+                // Generate the email change token
                 var userId = await _userManager.GetUserIdAsync(user);
                 var code = await _userManager.GenerateChangeEmailTokenAsync(user, Input.NewEmail);
                 code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
@@ -156,18 +182,20 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
                     values: new { area = "Identity", userId = userId, email = Input.NewEmail, code = code },
                     protocol: Request.Scheme);
 
+                // Update the employee's email only if it exists
                 var employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
                 if (employee != null)
                 {
-                    employee.Email = Input.NewEmail;
+                    employee.Email = Input.NewEmail; // Update the employee's email
                     await _context.SaveChangesAsync();
                 }
 
+                // Send the confirmation email
                 await _emailSender.SendEmailAsync(
                     Input.NewEmail,
                     "Confirm your email",
                     $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
-             
+
                 StatusMessage = "Confirmation link to change email sent. Please check your email.";
                 return RedirectToPage();
             }
@@ -175,6 +203,7 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
             StatusMessage = "Your email is unchanged.";
             return RedirectToPage();
         }
+
 
         public async Task<IActionResult> OnPostSendVerificationEmailAsync()
         {
@@ -192,6 +221,8 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
 
             var userId = await _userManager.GetUserIdAsync(user);
             var email = await _userManager.GetEmailAsync(user);
+
+            // Generate email confirmation token
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
             var callbackUrl = Url.Page(
@@ -200,21 +231,39 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
                 values: new { area = "Identity", userId = userId, code = code },
                 protocol: Request.Scheme);
 
-            // Update Employee table email here
-            var employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
+            // Update email in Employee table
+            var employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == email);
             if (employee != null)
             {
-                employee.Email = Input.NewEmail;
-                await _context.SaveChangesAsync();
+                employee.Email = Input.NewEmail; // Update employee email
+                _context.Employees.Update(employee); // Mark as updated
             }
 
+            // Update email in Customer table
+            var customer = await _context.Customers.FirstOrDefaultAsync(c => c.EmailAddress == email);
+            if (customer != null)
+            {
+                customer.EmailAddress = Input.NewEmail; // Update customer email
+                _context.Customers.Update(customer); // Mark as updated
+            }
+            else
+            {
+                return NotFound($"Unable to load customer data for user with ID '{user.Id}'.");
+            }
+
+            // Save changes to both tables
+            await _context.SaveChangesAsync();
+
+            // Send the verification email
             await _emailSender.SendEmailAsync(
-                email,
+                Input.NewEmail, // Send to the new email address
                 "Confirm your email",
                 $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
-           
+
             StatusMessage = "Verification email sent. Please check your email.";
             return RedirectToPage();
         }
+
+
     }
 }
