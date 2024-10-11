@@ -518,6 +518,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 
                 fridge.IsScrapped = false;
                 fridge.IsInStock = false;
+                fridge.IsAllocated = false;
                 fridge.IsDeleted = true;
                 fridge.LastModifiedBy = User.Identity.Name;
                 fridge.LastModifiedDate = DateTime.Now;
@@ -544,6 +545,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             {
                 fridge.IsScrapped = false;
                 fridge.IsInStock = true;
+                fridge.IsDeleted = false;
                 fridge.IsDeleted = false;
                 fridge.LastModifiedBy = User.Identity.Name;
                 fridge.LastModifiedDate = DateTime.Now;

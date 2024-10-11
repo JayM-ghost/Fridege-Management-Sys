@@ -14,7 +14,7 @@ namespace Ont3010_Project_YA2024.Data
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
-
+            this.Database.SetCommandTimeout(TimeSpan.FromSeconds(60));
         }
 
 

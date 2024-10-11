@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Models.admin;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 
 namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
@@ -112,11 +113,15 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                 {
                     // Update the Fridge to indicate it's scrapped
                     fridge.IsScrapped = true;
+                    fridge.IsInStock = false;
+                    fridge.IsAllocated = false;
+                    fridge.IsDeleted = false;
                     _context.Update(fridge);
 
                     scrappedFridge.CreatedBy = User.Identity.Name;
                     scrappedFridge.CreatedDate = DateTime.Now;
                     scrappedFridge.ScrapDate = DateTime.Now;
+                    scrappedFridge.FridgeSerialNumber = fridge.SerialNumber;
 
                     scrappedFridge.EmployeeId = _context.Employees
                     .Where(e => e.Email == User.Identity.Name) // or another logic
@@ -142,31 +147,53 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             return View(scrappedFridge);
         }
 
-
-        [HttpPost, ActionName("Restore")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Restore(int id, string serialNumber)
+        [HttpPost]
+        public async Task<IActionResult> Restore(int FridgeId, string FridgeSerialNumber, int EmployeeId)
         {
-            var fridge = await _context.Fridges
-                .FirstOrDefaultAsync(m => m.FridgeId == id && m.SerialNumber == serialNumber);
-
-            if (fridge != null)
+            try
             {
-                // Mark the fridge as deleted
-                fridge.IsScrapped = false;// This indicates the fridge is 'soft deleted'
-                fridge.LastModifiedBy = User.Identity.Name;
-                fridge.LastModifiedDate = DateTime.Now;
+                // Find the fridge by both FridgeId and SerialNumber (composite key)
+                var fridge = await _context.Fridges.FindAsync(FridgeId, FridgeSerialNumber); // Pass FridgeId (int) first, then SerialNumber (string)
 
-                _context.Update(fridge);
+                if (fridge == null)
+                {
+                    TempData["error"] = $"Fridge with ID {FridgeId} and Serial Number {FridgeSerialNumber} not found";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                // Additional validation could go here to verify employeeId, if necessary
+
+                // Update only the necessary field
+                fridge.IsScrapped = false;
+                fridge.IsInStock = true;
+                fridge.IsAllocated = false;
+                fridge.IsDeleted = false;
+                var scrappedFridge = await _context.ScrappedFridges
+                        .FirstOrDefaultAsync(s => s.FridgeId == FridgeId && s.FridgeSerialNumber == FridgeSerialNumber);
+
+                if (scrappedFridge != null)
+                {
+                    // Remove the scrapped fridge record
+                    _context.ScrappedFridges.Remove(scrappedFridge);
+                }
+
                 await _context.SaveChangesAsync();
 
-                TempData["deleted"] = "Fridge deleted successfully!";
+                TempData["success"] = "Fridge restored successfully";
+                return RedirectToAction(nameof(Index));
             }
-
-
-            await SetLayoutData();
-            return RedirectToAction(nameof(Index));
+            catch (Exception ex)
+            {
+                TempData["error"] = $"Error: {ex.Message}";
+                return RedirectToAction(nameof(Index));
+            }
         }
+
+
+
+
+
+
 
     }
 }
