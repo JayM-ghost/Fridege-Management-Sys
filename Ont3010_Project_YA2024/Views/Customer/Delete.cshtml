@@ -5,6 +5,13 @@
     ViewData["Title"] = "Delete Customer";
     Layout = ViewData["Layout"] as string;
 }
+@if (TempData["Error"] != null)
+{
+    <div id="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
 <div class="customer-details-container">
 <h1 class="text-center text-danger mb-4">Delete Customer</h1>
 <p class="text-center text-danger mb-4">@ViewBag.Message</p>
@@ -167,6 +174,14 @@
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
 }
+<script>
+    // Function to hide TempData messages after 3 seconds
+    $(document).ready(function () {
+        setTimeout(function () {
+            $("#createdMessage, #deletedMessage, #errorMessage").fadeOut();
+        }, 3000);
+    });
+</script>
 <style>
 
     .customer-details-container {

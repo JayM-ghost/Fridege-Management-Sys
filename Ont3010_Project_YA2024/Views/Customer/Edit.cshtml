@@ -5,6 +5,13 @@
     ViewData["Title"] = "Edit Customer";
     Layout = ViewData["Layout"] as string;
 }
+@if (TempData["Error"] != null)
+{
+    <div id="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
 <div class="customer-details-container">
 <h1 class="text-center">Edit Customer</h1>
 
@@ -12,7 +19,7 @@
 
 <div class="row">
     <div class="col-md-8 offset-md-2">
-        <form asp-action="Edit" method="post">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
             <input type="hidden" asp-for="CustomerId" />
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
@@ -68,10 +75,10 @@
                     </div>
                 </div>
                     <div class="form-group row">
-                        <div class="form-group col-md-6">
+                        <div class="form-group">
                             <label asp-for="ProfilePhoto" class="control-label"></label>
-                            <input type="file" asp-for="ProfilePhoto" class="form-control">
-                            @*   <span asp-validation-for="ProfilePhoto" class="text-danger"></span> *@
+                            <input asp-for="ProfilePhoto" class="form-control" type="file" />
+                            <span asp-validation-for="ProfilePhoto" class="text-danger"></span>
                         </div>
                     </div>
             </fieldset>
@@ -91,18 +98,18 @@
                         <label asp-for="BusinessRole" class="control-label">
                             <i class="fas fa-briefcase"></i> Business Role
                         </label>
-                        <select asp-for="BusinessRole" class="form-control" onchange="toggleCustomInput('BusinessRole')">
-                            <option value="">Select Business Role</option>
-                            <option value="Owner">Owner</option>
-                            <option value="Manager">Manager</option>
-                            <option value="Decision Maker">Decision Maker</option>
-                            <option value="Purchasing Agent">Purchasing Agent</option>
-                            <option value="Facility Manager">Facility Manager</option>
-                            <option value="Procurement Specialist">Procurement Specialist</option>
-                            <option value="Operations Manager">Operations Manager</option>
-                            <option value="Other">Other</option>
-                        </select>
-                        <input id="BusinessRoleCustom" name="BusinessRoleCustom" class="form-control custom-input" placeholder="Enter custom business role" style="display: none;" />
+                            <select asp-for="BusinessRole" class="form-control" onchange="toggleCustomInput('BusinessRole')">
+                                <option value="">Select Business Role</option>
+                                <option value="Owner">Owner</option>
+                                <option value="Manager">Manager</option>
+                                <option value="Decision Maker">Decision Maker</option>
+                                <option value="Purchasing Agent">Purchasing Agent</option>
+                                <option value="Facility Manager">Facility Manager</option>
+                                <option value="Procurement Specialist">Procurement Specialist</option>
+                                <option value="Operations Manager">Operations Manager</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <input id="BusinessRoleCustom" name="BusinessRoleCustom" class="form-control custom-input" placeholder="Enter custom business role" style="display: none;" />
                         <span asp-validation-for="BusinessRole" class="text-danger"></span>
                     </div>
                 </div>
@@ -276,7 +283,14 @@
             });
         });
     </script>
-
+    <script>
+        // Function to hide TempData messages after 3 seconds
+        $(document).ready(function () {
+            setTimeout(function () {
+                $("#createdMessage, #deletedMessage, #errorMessage").fadeOut();
+            }, 3000);
+        });
+    </script>
     <script>
         $(document).ready(function () {
             $('select').on('change', function () {

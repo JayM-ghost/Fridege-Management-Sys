@@ -268,6 +268,7 @@ namespace Ont3010_Project_YA2024.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("CreatedBy")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedDate")
@@ -303,6 +304,7 @@ namespace Ont3010_Project_YA2024.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Password")
+                        .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
@@ -371,9 +373,6 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Property<bool>("IsProcessed")
                         .HasColumnType("bit");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -517,6 +516,9 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProcessAllocationId"));
 
+                    b.Property<DateTime>("AllocationDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ApprovalNote")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -528,6 +530,11 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Property<int>("CustomerId")
                         .HasColumnType("int");
+
+                    b.Property<string>("CustomerLast")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("CustomerName")
                         .IsRequired()

@@ -4,6 +4,41 @@
     ViewData["Title"] = "Fridge Allocations";
     Layout = "~/Views/Shared/_InventoryLiaisonLayout.cshtml";
 }
+@if (TempData["created"] != null)
+{
+    <div id="createdMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["created"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["deleted"] != null)
+{
+    <div id="deletedMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-trash-alt"></i> @TempData["deleted"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["updated"] != null)
+{
+    <div id="updatedMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-pencil-alt"></i> @TempData["updated"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["restored"] != null)
+{
+    <div id="restoredMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-undo-alt"></i> @TempData["restored"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div id="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
 <div class="Fridge-details-container">
 <h1 class="text-center">
     <i class="fas fa-archive"></i> Process Fridge Allocations
@@ -57,7 +92,7 @@
                 <tr>
                     <td>@item.CustomerName</td>
                     <td>@item.FridgeId</td>
-                    <td>@item.DeliveryPickupDate.ToShortDateString()</td>
+                        <td>@item.AllocationDate.ToShortDateString()</td>
                     <td>@item.SpecialInstructions</td>
                     <td>@item.ApprovalStatus</td>
                     <td>@item.ApprovalNote</td>
@@ -130,7 +165,19 @@
             window.location.href = currentUrl.toString();
         }
     </script>
+    <script>
+        // Function to hide TempData messages after 3 seconds
+        $(document).ready(function () {
+            setTimeout(function () {
+                $("#createdMessage").fadeOut();
+                $("#deletedMessage").fadeOut();
+                $("#updatedMessage").fadeOut();
+                $("#restoredMessage").fadeOut();
+                $("#errorMessage").fadeOut();
+            }, 3000);
+        });
 
+    </script>
     <style>
         /* Add custom styles for the table and search form */
         .Fridge-details-container {

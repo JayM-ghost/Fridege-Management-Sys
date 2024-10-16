@@ -7,7 +7,7 @@
 
 @if (TempData["Error"] != null)
 {
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <div id="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
         @TempData["Error"]
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
@@ -15,11 +15,12 @@
 
 @if (TempData["updated"] != null)
 {
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <div id="createdMessage" class="alert alert-success alert-dismissible fade show" role="alert">
         @TempData["updated"]
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }
+
 
 
 <h1 class="my-4"><i class="fas fa-edit"></i> Edit Business Details</h1>
@@ -179,10 +180,14 @@
                 });
             }
         </script>
-
-
-
-
+    <script>
+        // Function to hide TempData messages after 3 seconds
+        $(document).ready(function () {
+            setTimeout(function () {
+                $("#createdMessage, #deletedMessage, #errorMessage").fadeOut();
+            }, 3000);
+        });
+    </script>
 
         <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBYN5T43zT4fm2KL3X24qg7aZFQA2zExM4&libraries=places&callback=initAutocomplete" async defer></script>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />

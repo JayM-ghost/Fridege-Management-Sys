@@ -19,6 +19,12 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         [Display(Name = "Customer Name")]
         [StringLength(100, ErrorMessage = "Customer Name cannot exceed 100 characters.")]
         public string CustomerName { get; set; }
+
+        [Required]
+        [Display(Name = "Customer Last")]
+        [StringLength(100, ErrorMessage = "Customer Name cannot exceed 100 characters.")]
+        public string CustomerLast { get; set; }
+
         public int CustomerId { get; set; }
 
         [Required(ErrorMessage = "Employee is required.")]
@@ -28,10 +34,15 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         [Display(Name = "Fridge ID")]
         [ForeignKey(nameof(Fridge))]
         public int FridgeId { get; set; }
-       
+
         [Required]
         [Display(Name = "Fridge Serial Number")]
         public string SerialNumber { get; set; }
+
+        [Required]
+        [Display(Name = "Allocation Date")]
+        public DateTime AllocationDate { get; set; }
+
         [Required]
         [Display(Name = "Delivery/Pickup Date")]
         public DateTime DeliveryPickupDate { get; set; }

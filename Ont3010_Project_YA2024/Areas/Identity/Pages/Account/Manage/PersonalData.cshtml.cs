@@ -49,7 +49,7 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
             var isCustomerLiaison = await _userManager.IsInRoleAsync(user, "Customer Liaison");
             var isInventoryLiaison = await _userManager.IsInRoleAsync(user, "Inventory Liaison");
             var isPurchasingManager = await _userManager.IsInRoleAsync(user, "Purchasing Manager");
-            var isCustomer = await _userManager.IsInRoleAsync(user, "customer");
+            var isCustomer = await _userManager.IsInRoleAsync(user, "Customer");
             var isFaultTechnician = await _userManager.IsInRoleAsync(user, "Fault Technician");
             var isMaintenanceTechnician = await _userManager.IsInRoleAsync(user, "Maintenance Technician");
 
@@ -59,32 +59,39 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
                 return Forbid(); // Deny access if not in one of the allowed roles
             }
 
-            // Load Employee data
-            Employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
-            if (Employee == null)
+            // Load Employee data only if the user is in an employee-related role
+            if (isAdmin || isCustomerLiaison || isInventoryLiaison || isPurchasingManager || isFaultTechnician || isMaintenanceTechnician)
             {
-                _logger.LogWarning($"Employee not found for user with email '{user.Email}'.");
-            }
-            else
-            {
-                EmployeeId = Employee.EmployeeId; // Set the Employee ID
+                Employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
+                if (Employee == null)
+                {
+                    _logger.LogWarning($"Employee not found for user with email '{user.Email}'.");
+                }
+                else
+                {
+                    EmployeeId = Employee.EmployeeId; // Set the Employee ID
+                }
             }
 
-            // Load Customer data
-            Customer = await _context.Customers.FirstOrDefaultAsync(c => c.EmailAddress == user.Email);
-            if (Customer == null)
+            // Load Customer data only if the user is in the 'Customer' role
+            if (isCustomer)
             {
-                return NotFound($"Unable to load customer data for user with ID '{user.Id}'.");
-            }
-            else
-            {
-                CustomerId = Customer.CustomerId; // Assign the CustomerId
+                Customer = await _context.Customers.FirstOrDefaultAsync(c => c.EmailAddress == user.Email);
+                if (Customer == null)
+                {
+                    return NotFound($"Unable to load customer data for user with ID '{user.Id}'.");
+                }
+                else
+                {
+                    CustomerId = Customer.CustomerId; // Assign the CustomerId
+                }
             }
 
             await SetLayoutData(); // Call SetLayoutData method
 
             return Page();
         }
+
 
 
 

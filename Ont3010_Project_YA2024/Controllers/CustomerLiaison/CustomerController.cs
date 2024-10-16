@@ -7,6 +7,7 @@ using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.admin;
 using Ont3010_Project_YA2024.Models.CustomerLiaison;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -109,7 +110,12 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         }
 
 
-
+        private bool IsValidImage(IFormFile file)
+        {
+            var allowedExtensions = new[] { ".png", ".jpg", ".jpeg", ".gif", ".tif" };
+            var extension = Path.GetExtension(file.FileName).ToLower();
+            return allowedExtensions.Contains(extension) && file.Length <= 5 * 1024 * 1024; // 5 MB size limit
+        }
 
 
         public async Task<IActionResult> Create()
@@ -121,8 +127,8 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Customer customer)
-        {
+        public async Task<IActionResult> Create(Customer customer, IFormFile profilePhoto)
+        { 
             if (ModelState.IsValid)
             {
                 SetLayoutBasedOnRole();
@@ -132,6 +138,14 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
             try
             {
+                if (profilePhoto != null && profilePhoto.Length > 0)
+                {
+                    using (var memoryStream = new MemoryStream())
+                    {
+                        await profilePhoto.CopyToAsync(memoryStream);
+                        customer.ProfilePhoto = memoryStream.ToArray();
+                    }
+                }
                 if (EmailExists(customer.EmailAddress))
                 {
                     TempData["Error"] = "A customer with this email already exists.";
@@ -337,30 +351,76 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Customer customer)
+        public async Task<IActionResult> Edit(int id, Customer customer, IFormFile profilePhoto)
         {
             if (id != customer.CustomerId)
             {
                 return NotFound("Customer ID mismatch.");
             }
 
+            // Retrieve the existing customer from the database
+            var existingCustomer = await _context.Customers.FindAsync(id);
+            if (existingCustomer == null)
+            {
+                return NotFound("Customer not found.");
+            }
 
+            // Check model state before proceeding
             if (!ModelState.IsValid)
             {
-
+                // Check for existing email
                 if (EmailExists(customer.EmailAddress, id))
                 {
                     TempData["Error"] = "A customer with this email already exists.";
                     SetLayoutBasedOnRole();
                     await SetLayoutData();
-                    return View(customer);
+                    return View(customer); // Return the view with validation errors
                 }
+
+                // Update only necessary fields, ignore password and created fields
                 try
                 {
-                    customer.ModifiedBy = User.Identity.Name;
-                    customer.ModifiedDate = DateTime.Now;
+                    // Update fields excluding password, CreatedBy, and CreatedDate
+                    // Update all properties
+                    existingCustomer.FirstName = customer.FirstName;
+                    existingCustomer.LastName = customer.LastName;
+                    existingCustomer.Title = customer.Title;
+                    existingCustomer.EmailAddress = customer.EmailAddress;
+                    existingCustomer.PhoneNumber = customer.PhoneNumber;
+                    existingCustomer.BusinessRole = customer.BusinessRole;
+                    existingCustomer.StreetAddress = customer.StreetAddress;
+                    existingCustomer.City = customer.City;
+                    existingCustomer.PostalCode = customer.PostalCode;
+                    existingCustomer.Province = customer.Province;
+                    existingCustomer.Country = customer.Country;
 
-                    _context.Customers.Update(customer);
+                    // Update business-specific fields
+                    existingCustomer.BusinessName = customer.BusinessName;
+                    existingCustomer.BusinessEmailAddress = customer.BusinessEmailAddress;
+                    existingCustomer.BusinessPhoneNumber = customer.BusinessPhoneNumber;
+                    existingCustomer.BusinessType = customer.BusinessType;
+                    existingCustomer.Industry = customer.Industry;
+                    existingCustomer.ModifiedBy = User.Identity.Name;
+                    existingCustomer.ModifiedDate = DateTime.Now;
+
+                    if (profilePhoto != null && profilePhoto.Length > 0)
+                    {
+                        if (IsValidImage(profilePhoto))
+                        {
+                            using (var ms = new MemoryStream())
+                            {
+                                await profilePhoto.CopyToAsync(ms);
+                                existingCustomer.ProfilePhoto = ms.ToArray(); // Store as byte array
+                            }
+                        }
+                        else
+                        {
+                            TempData["Error"] = "Invalid image file.";
+                            return View(customer);  // Return to the same view with the model to display validation errors
+                        }
+                    }
+                    // Save changes to the database
+                    _context.Customers.Update(existingCustomer);
                     await _context.SaveChangesAsync();
                     TempData["updated"] = "Customer updated successfully!";
                     return RedirectToAction(nameof(Index));
@@ -373,14 +433,18 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                     }
                     else
                     {
-                        throw;
+                        throw; // Handle concurrency issue
                     }
                 }
             }
+
+            // If we got this far, something failed; redisplay form
             SetLayoutBasedOnRole();
             await SetLayoutData(); // Ensure layout data is set before rendering the view with validation errors
             return View(customer);
         }
+
+
 
         public async Task<IActionResult> Delete(int? id)
         {
@@ -465,17 +529,77 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         private string GenerateRandomPassword()
         {
             const int passwordLength = 12;
-            const string validChars = "ABCDEFGHJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*?_-";
-            StringBuilder password = new StringBuilder();
-            Random random = new Random();
+            const string upperChars = "ABCDEFGHJKLMNOPQRSTUVWXYZ";
+            const string lowerChars = "abcdefghijklmnopqrstuvwxyz";
+            const string numberChars = "0123456789";
+            const string specialChars = "!@#$%^&*?_-";
+            const string allValidChars = upperChars + lowerChars + numberChars + specialChars;
 
-            while (password.Length < passwordLength)
+            string password;
+
+            do
             {
-                password.Append(validChars[random.Next(validChars.Length)]);
+                password = GeneratePassword(passwordLength, upperChars, lowerChars, numberChars, specialChars, allValidChars);
+            }
+            while (!IsValidPassword(password)); // Keep generating until it meets all criteria
+
+            return password;
+        }
+
+        private string GeneratePassword(int length, string upperChars, string lowerChars, string numberChars, string specialChars, string allValidChars)
+        {
+            var password = new StringBuilder();
+            using (var rng = new RNGCryptoServiceProvider())
+            {
+                var randomBytes = new byte[length];
+                rng.GetBytes(randomBytes);
+
+                // Ensure at least one character from each required group
+                password.Append(upperChars[randomBytes[0] % upperChars.Length]);
+                password.Append(lowerChars[randomBytes[1] % lowerChars.Length]);
+                password.Append(numberChars[randomBytes[2] % numberChars.Length]);
+                password.Append(specialChars[randomBytes[3] % specialChars.Length]);
+
+                // Fill the rest of the password with random characters
+                for (int i = 4; i < length; i++)
+                {
+                    int index = randomBytes[i] % allValidChars.Length;
+                    password.Append(allValidChars[index]);
+                }
             }
 
-            return password.ToString();
+            return ShufflePassword(password.ToString());
         }
+
+        private static bool IsValidPassword(string password)
+        {
+            // Check if the password contains at least one of each required character type
+            bool hasUpper = password.Any(char.IsUpper);
+            bool hasLower = password.Any(char.IsLower);
+            bool hasDigit = password.Any(char.IsDigit);
+            bool hasSpecial = password.Any(ch => "!@#$%^&*?_-".Contains(ch));
+
+            return hasUpper && hasLower && hasDigit && hasSpecial;
+        }
+
+        private static string ShufflePassword(string input)
+        {
+            var array = input.ToCharArray();
+            using (var rng = new RNGCryptoServiceProvider())
+            {
+                var randomBytes = new byte[array.Length];
+                rng.GetBytes(randomBytes);
+
+                for (int i = array.Length - 1; i > 0; i--)
+                {
+                    int j = randomBytes[i] % (i + 1);
+                    (array[i], array[j]) = (array[j], array[i]);
+                }
+            }
+
+            return new string(array);
+        }
+
         private bool EmailExists(string email, int? customerId = null)
         {
             if (customerId == null)

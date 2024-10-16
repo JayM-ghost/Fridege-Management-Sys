@@ -75,7 +75,9 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             ViewData["CurrentFilter"] = searchString;
 
             // Retrieve all fridges
-            var fridgesQuery = _context.Fridges.AsQueryable();
+            var fridgesQuery = _context.Fridges
+                .Where(f => f.IsInStock == true && f.IsScrapped == false && f.IsDeleted == false )
+                .AsQueryable();
 
             // Search functionality
             if (!string.IsNullOrEmpty(searchString))

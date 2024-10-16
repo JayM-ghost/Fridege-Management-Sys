@@ -57,7 +57,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                 CustomerId = fa.Customer.CustomerId,
                 SerialNumber = fa.Fridge.SerialNumber,
                 FridgeId = fa.FridgeId,
-                DeliveryPickupDate = fa.AllocationDate,
+                AllocationDate = fa.AllocationDate,
                 SpecialInstructions = fa.SpecialInstructions,
                 ApprovalStatus = fa.IsProcessed ? "Processed" : "Not Processed",
                 ApprovalNote = "",
@@ -97,10 +97,10 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                     allocations = sortDirection == "asc" ? allocations.OrderBy(pa => pa.FridgeId) : allocations.OrderByDescending(pa => pa.FridgeId);
                     break;
                 case "DeliveryPickupDate":
-                    allocations = sortDirection == "asc" ? allocations.OrderBy(pa => pa.DeliveryPickupDate) : allocations.OrderByDescending(pa => pa.DeliveryPickupDate);
+                    allocations = sortDirection == "asc" ? allocations.OrderBy(pa => pa.AllocationDate) : allocations.OrderByDescending(pa => pa.AllocationDate);
                     break;
                 default:
-                    allocations = allocations.OrderByDescending(pa => pa.DeliveryPickupDate); // Default sort order
+                    allocations = allocations.OrderByDescending(pa => pa.AllocationDate); // Default sort order
                     break;
             }
             return allocations;
@@ -121,6 +121,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                 .Include(fa => fa.Customer)
                 .Include(fa => fa.Fridge)
                 .FirstOrDefaultAsync(m => m.FridgeAllocationId == id);
+
             if (fridgeAllocation == null)
             {
                 return NotFound();
@@ -130,19 +131,24 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             {
                 ProcessAllocationId = fridgeAllocation.FridgeAllocationId,
                 FridgeAllocationId = fridgeAllocation.FridgeAllocationId,
-                CustomerName = fridgeAllocation.Customer.LastName,
                 CustomerId = fridgeAllocation.Customer.CustomerId,
+                CustomerName = fridgeAllocation.Customer.FirstName,
+                CustomerLast = fridgeAllocation.Customer.LastName,
                 FridgeId = fridgeAllocation.FridgeId,
                 SerialNumber = fridgeAllocation.Fridge.SerialNumber,
-                DeliveryPickupDate = fridgeAllocation.AllocationDate,
+                AllocationDate = fridgeAllocation.AllocationDate,
                 SpecialInstructions = fridgeAllocation.SpecialInstructions,
-                ApprovalStatus = "",  // Default to empty; user will select status
+
+                // Default values for approval information
+                ApprovalStatus = "",
                 ApprovalNote = "",
                 FridgeAllocation = fridgeAllocation
             };
+
             await SetLayoutData();
             return View(model);
         }
+
 
         [HttpPost, ActionName("Process")]
         [ValidateAntiForgeryToken]
@@ -189,8 +195,9 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                 CustomerName = existingAllocation.Customer?.LastName ?? "Unknown",
                 FridgeId = existingAllocation.FridgeId,
                 SerialNumber = existingAllocation.SerialNumber,
-                DeliveryPickupDate = existingAllocation.AllocationDate,
+                AllocationDate = existingAllocation.AllocationDate,
                 SpecialInstructions = existingAllocation.SpecialInstructions,
+                DeliveryPickupDate = processAllocation.DeliveryPickupDate,
                 ApprovalStatus = processAllocation.ApprovalStatus,
                 ApprovalNote = processAllocation.ApprovalNote,
                 EmployeeId = employeeId,

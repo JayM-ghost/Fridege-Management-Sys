@@ -5,7 +5,21 @@
     ViewData["Title"] = "Purchase Requests";
     Layout = "~/Views/Shared/_InventoryLiaisonLayout.cshtml";
 }
+@if (TempData["created"] != null)
+{
+    <div id="createdMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["created"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
 
+@if (TempData["Error"] != null)
+{
+    <div id="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
 <div class="Fridge-details-container">
     <h2 class="text-center">
         <i class="fas fa-clipboard-list"></i> Purchase Requests
@@ -90,6 +104,19 @@
         @{
             await Html.RenderPartialAsync("_ValidationScriptsPartial");
         }
+    <script>
+        // Function to hide TempData messages after 3 seconds
+        $(document).ready(function () {
+            setTimeout(function () {
+                $("#createdMessage").fadeOut();
+                $("#deletedMessage").fadeOut();
+                $("#updatedMessage").fadeOut();
+                $("#restoredMessage").fadeOut();
+                $("#errorMessage").fadeOut();
+            }, 3000);
+        });
+
+    </script>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
         <style>

@@ -8,26 +8,37 @@
 
 @if (TempData["created"] != null)
 {
-    <div id="createdMessage" class="alert alert-success fade show" role="alert">
-        @TempData["created"]
+    <div id="createdMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["created"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }
 @if (TempData["deleted"] != null)
 {
-    <div id="deletedMessage" class="alert alert-success fade show" role="alert">
-        @TempData["deleted"]
+    <div id="deletedMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-trash-alt"></i> @TempData["deleted"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }
 @if (TempData["updated"] != null)
 {
-    <div id="updatedMessage" class="alert alert-success fade show" role="alert">
-        @TempData["updated"]
+    <div id="updatedMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-pencil-alt"></i> @TempData["updated"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["restored"] != null)
+{
+    <div id="restoredMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-undo-alt"></i> @TempData["restored"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }
 @if (TempData["Error"] != null)
 {
-    <div id="errorMessage" class="alert alert-danger fade show" role="alert">
-        @TempData["Error"]
+    <div id="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }
 <div class="employee-details-container">
@@ -168,7 +179,20 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/1.10.24/css/jquery.dataTables.min.css">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+      
+        // Function to hide TempData messages after 3 seconds
+        $(document).ready(function () {
+            setTimeout(function () {
+                $("#createdMessage").fadeOut();
+                $("#deletedMessage").fadeOut();
+                $("#updatedMessage").fadeOut();
+                $("#restoredMessage").fadeOut();
+                $("#errorMessage").fadeOut();
+            }, 3000);
+        });
 
+    </script>
     <script>
         function updateSorting() {
             var sortOrder = document.getElementById('sortOrder').value;

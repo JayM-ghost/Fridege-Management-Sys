@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Ont3010_Project_YA2024.Migrations
 {
     /// <inheritdoc />
-    public partial class AtninepmToday : Migration
+    public partial class New : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -86,6 +86,7 @@ namespace Ont3010_Project_YA2024.Migrations
                     Title = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     EmailAddress = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     PhoneNumber = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
+                    ProfilePhoto = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
                     BusinessRole = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     BusinessName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     BusinessEmailAddress = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
@@ -134,42 +135,6 @@ namespace Ont3010_Project_YA2024.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Employees", x => x.EmployeeId);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Fridges",
-                columns: table => new
-                {
-                    FridgeId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    SerialNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    ModelType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    DoorType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Size = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Capacity = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Condition = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    SupplierName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    SupplierContact = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    DeliveryDocumentation = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
-                    DeliveryDocumentationFileName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    FridgeImage = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
-                    FridgeImageFileName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    WarrantyStartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    WarrantyEndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    Note = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    IsInStock = table.Column<bool>(type: "bit", nullable: false),
-                    IsScrapped = table.Column<bool>(type: "bit", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    IsAllocated = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    LastModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Fridges", x => new { x.FridgeId, x.SerialNumber });
                 });
 
             migrationBuilder.CreateTable(
@@ -305,6 +270,48 @@ namespace Ont3010_Project_YA2024.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Fridges",
+                columns: table => new
+                {
+                    FridgeId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SerialNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    ModelType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    DoorType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Size = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Capacity = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Condition = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    SupplierName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    SupplierContact = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    DeliveryDocumentation = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
+                    DeliveryDocumentationFileName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    FridgeImage = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
+                    FridgeImageFileName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    WarrantyStartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    WarrantyEndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Note = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsInStock = table.Column<bool>(type: "bit", nullable: false),
+                    IsScrapped = table.Column<bool>(type: "bit", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    IsAllocated = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    EmployeeId = table.Column<int>(type: "int", nullable: true),
+                    LastModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Fridges", x => new { x.FridgeId, x.SerialNumber });
+                    table.ForeignKey(
+                        name: "FK_Fridges_Employees_EmployeeId",
+                        column: x => x.EmployeeId,
+                        principalTable: "Employees",
+                        principalColumn: "EmployeeId");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "FridgeAllocations",
                 columns: table => new
                 {
@@ -316,7 +323,6 @@ namespace Ont3010_Project_YA2024.Migrations
                     SerialNumber = table.Column<string>(type: "nvarchar(50)", nullable: true),
                     AllocationDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Duration = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<int>(type: "int", nullable: false),
                     SpecialInstructions = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
                     IsProcessed = table.Column<bool>(type: "bit", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -424,10 +430,12 @@ namespace Ont3010_Project_YA2024.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     FridgeAllocationId = table.Column<int>(type: "int", nullable: false),
                     CustomerName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    CustomerLast = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     CustomerId = table.Column<int>(type: "int", nullable: false),
                     EmployeeId = table.Column<int>(type: "int", nullable: false),
                     FridgeId = table.Column<int>(type: "int", nullable: false),
                     SerialNumber = table.Column<string>(type: "nvarchar(50)", nullable: false),
+                    AllocationDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     DeliveryPickupDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     SpecialInstructions = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     ApprovalStatus = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
@@ -517,6 +525,11 @@ namespace Ont3010_Project_YA2024.Migrations
                 name: "IX_FridgeAllocations_FridgeId_SerialNumber",
                 table: "FridgeAllocations",
                 columns: new[] { "FridgeId", "SerialNumber" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Fridges_EmployeeId",
+                table: "Fridges",
+                column: "EmployeeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ProcessAllocations_CustomerId",
@@ -610,10 +623,10 @@ namespace Ont3010_Project_YA2024.Migrations
                 name: "Customers");
 
             migrationBuilder.DropTable(
-                name: "Employees");
+                name: "Fridges");
 
             migrationBuilder.DropTable(
-                name: "Fridges");
+                name: "Employees");
         }
     }
 }

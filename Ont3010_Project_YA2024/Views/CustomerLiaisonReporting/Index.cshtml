@@ -157,6 +157,16 @@
             document.body.removeChild(link);
         });
     </script>
+    <script>
+        // Function to hide TempData messages after 3 seconds
+        $(document).ready(function () {
+            setTimeout(function () {
+                $("#createdMessage").fadeOut();
+                $("#deletedMessage").fadeOut();
+                $("#updatedMessage").fadeOut();
+            }, 3000);
+        });
+    </script>
     <style>
         .chart-container {
             margin-top: 20px; /* Adjust the value as needed */

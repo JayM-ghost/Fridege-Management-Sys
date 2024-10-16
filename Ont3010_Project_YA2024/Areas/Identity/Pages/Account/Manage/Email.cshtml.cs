@@ -88,30 +88,31 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
 
             await LoadAsync(user);
 
-            // Load Employee data
+            // Try to load Employee data
             Employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == user.Email);
-            if (Employee == null)
+            if (Employee != null)
             {
-                // Optionally, you might want to log this or handle it differently
-                // Log or set a message indicating the employee was not found
-            }
-            else
-            {
-                EmployeeId = Employee.EmployeeId; // Set the Employee ID
+                EmployeeId = Employee.EmployeeId; // Set the Employee ID if found
             }
 
-            // Load Customer data
+            // Try to load Customer data
             Customer = await _context.Customers.FirstOrDefaultAsync(c => c.EmailAddress == user.Email);
-            if (Customer == null)
+            if (Customer != null)
             {
-                return NotFound($"Unable to load customer data for user with ID '{user.Id}'.");
+                CustomerId = Customer.CustomerId; // Set the Customer ID if found
             }
-            CustomerId = Customer.CustomerId; // Assign the CustomerId
+
+            // Handle the case where neither employee nor customer data is found
+            if (Employee == null && Customer == null)
+            {
+                return NotFound($"Neither employee nor customer data found for user with ID '{user.Id}'.");
+            }
 
             await SetLayoutData(); // Call SetLayoutData method
 
             return Page();
         }
+
 
 
         private async Task SetLayoutData()
@@ -231,7 +232,7 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
                 values: new { area = "Identity", userId = userId, code = code },
                 protocol: Request.Scheme);
 
-            // Update email in Employee table
+            // Update email in Employee table if employee exists
             var employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == email);
             if (employee != null)
             {
@@ -239,19 +240,20 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
                 _context.Employees.Update(employee); // Mark as updated
             }
 
-            // Update email in Customer table
+            // Update email in Customer table if customer exists
             var customer = await _context.Customers.FirstOrDefaultAsync(c => c.EmailAddress == email);
             if (customer != null)
             {
                 customer.EmailAddress = Input.NewEmail; // Update customer email
                 _context.Customers.Update(customer); // Mark as updated
             }
-            else
+            else if (employee == null)
             {
-                return NotFound($"Unable to load customer data for user with ID '{user.Id}'.");
+                // If neither employee nor customer is found, return an error
+                return NotFound($"Unable to load customer or employee data for user with ID '{user.Id}'.");
             }
 
-            // Save changes to both tables
+            // Save changes to both tables (Employee and Customer)
             await _context.SaveChangesAsync();
 
             // Send the verification email
@@ -263,6 +265,7 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account.Manage
             StatusMessage = "Verification email sent. Please check your email.";
             return RedirectToPage();
         }
+
 
 
     }

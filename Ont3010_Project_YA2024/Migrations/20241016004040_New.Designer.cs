@@ -12,8 +12,8 @@ using Ont3010_Project_YA2024.Data;
 namespace Ont3010_Project_YA2024.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241002132657_UpdateCustomerModel")]
-    partial class UpdateCustomerModel
+    [Migration("20241016004040_New")]
+    partial class New
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -321,6 +321,9 @@ namespace Ont3010_Project_YA2024.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<byte[]>("ProfilePhoto")
+                        .HasColumnType("varbinary(max)");
+
                     b.Property<string>("Province")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -373,9 +376,6 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Property<bool>("IsProcessed")
                         .HasColumnType("bit");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -519,6 +519,9 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProcessAllocationId"));
 
+                    b.Property<DateTime>("AllocationDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ApprovalNote")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -530,6 +533,11 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Property<int>("CustomerId")
                         .HasColumnType("int");
+
+                    b.Property<string>("CustomerLast")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("CustomerName")
                         .IsRequired()

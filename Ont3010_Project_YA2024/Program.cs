@@ -137,6 +137,7 @@ app.MapControllerRoute(
     name: "fridgeDelete",
     pattern: "Fridge/Delete/{id}/{serialNumber?}",
     defaults: new { controller = "Fridge", action = "Delete" });
+
 app.MapControllerRoute(
     name: "Fault Technician",
     pattern: "Fault Technician/{action=Index}/{id?}",

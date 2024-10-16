@@ -54,8 +54,14 @@
         </div>
 
         <dl class="row mb-4">
-            @if (User.IsInRole("Employee"))
-            {
+            <dl class="row mb-4">
+                @if (User.IsInRole("Administrator") ||
+                User.IsInRole("Customer Liaison") ||
+                User.IsInRole("Inventory Liaison") ||
+                User.IsInRole("Purchasing Manager") ||
+                User.IsInRole("Maintenance Technician") ||
+                User.IsInRole("Fault Technician"))
+                {
                 <dt class="col-sm-4">First Name</dt>
                 <dd class="col-sm-8">@Model.Employee.FirstName</dd>
 

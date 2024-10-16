@@ -125,6 +125,16 @@
                 });
             });
         </script>
+    <script>
+        // Function to hide TempData messages after 3 seconds
+        $(document).ready(function () {
+            setTimeout(function () {
+                $("#createdMessage").fadeOut();
+                $("#deletedMessage").fadeOut();
+                $("#updatedMessage").fadeOut();
+            }, 3000);
+        });
+    </script>
         <script>
             const ctx = document.getElementById('fridgePieChart').getContext('2d');
             const fridgePieChart = new Chart(ctx, {

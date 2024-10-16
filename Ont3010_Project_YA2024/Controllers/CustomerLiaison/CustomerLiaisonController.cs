@@ -42,11 +42,20 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
             }
             ViewData["FirstName"] = employee.FirstName;
             ViewData["LastName"] = employee.LastName;
+
             // Fetch data for the dashboard
             var totalCustomers = await _context.Customers.CountAsync();
             var pendingAllocations = await _context.FridgeAllocations.CountAsync(fa => !fa.IsProcessed);
+            var totalProcessed = await _context.ProcessAllocations.CountAsync(); // Count of processed requests
             var totalFridges = await GetTotalFridges();
 
+            // Set to zero if counts are less than 0
+            ViewData["TotalCustomers"] = totalCustomers > 0 ? totalCustomers : 0;
+            ViewData["PendingAllocations"] = pendingAllocations > 0 ? pendingAllocations : 0;
+            ViewData["TotalProcessedAllocations"] = totalProcessed > 0 ? totalProcessed : 0; // Explicitly set to 0 if no processed entries
+            ViewData["TotalFridges"] = totalFridges > 0 ? totalFridges : 0; // Count of fridges
+
+            // Additional Data
             var fridgeAllocations = await _context.FridgeAllocations
                 .Include(fa => fa.Customer)
                 .Include(fa => fa.Fridge)
@@ -64,9 +73,6 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
                 .ToListAsync();
 
             // Pass data to ViewData
-            ViewData["TotalCustomers"] = totalCustomers;
-            ViewData["PendingAllocations"] = pendingAllocations;
-            ViewData["TotalFridges"] = totalFridges;
             ViewData["FridgeAllocations"] = fridgeAllocations;
             ViewData["FridgesInStock"] = fridgesInStock;
             ViewData["RecentActivities"] = recentActivities;
@@ -84,6 +90,8 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
 
             return View();
         }
+
+
 
 
         private async Task<int> GetTotalFridges()

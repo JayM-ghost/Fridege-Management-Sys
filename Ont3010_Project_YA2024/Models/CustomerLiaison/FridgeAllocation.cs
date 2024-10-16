@@ -35,11 +35,6 @@ namespace Ont3010_Project_YA2024.Models.CustomerLiaison
         [Display(Name = "Duration (in months)")]
         public int Duration { get; set; }
 
-        [Required]
-        [Range(1, int.MaxValue, ErrorMessage = "Quantity must be at least 1.")]
-        [Display(Name = "Quantity")]
-        public int Quantity { get; set; }
-
         [StringLength(500, ErrorMessage = "Special Instructions cannot exceed 500 characters.")]
         [Display(Name = "Special Instructions")]
         public string SpecialInstructions { get; set; }

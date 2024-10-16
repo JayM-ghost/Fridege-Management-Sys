@@ -16,7 +16,7 @@ using System.Text;
 
 namespace Ont3010_Project_YA2024.Controllers.Admin
 {
-    //[Authorize(Roles = "Administrator")]
+   // [Authorize(Roles = "Administrator")]
     public class EmployeeController : BaseController
     {
         private readonly ApplicationDbContext _context;
@@ -175,71 +175,92 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                     };
 
                     var result = await _userManager.CreateAsync(identityUser, generatedPassword);
-
                     if (result.Succeeded)
                     {
-                        await _userManager.ConfirmEmailAsync(identityUser, await _userManager.GenerateEmailConfirmationTokenAsync(identityUser));
-
-                        await _userManager.AddToRoleAsync(identityUser, employee.Role);
-                        _context.Employees.Add(newEmployee);
-                        await _context.SaveChangesAsync();
-
-                        // Assuming you have a method to get the logo as byte array from your business settings
-                        byte[] businessLogoBytes = setting.BusinessLogo; // Already a byte array from your settings
-
-                        using (var memoryStream = new MemoryStream(businessLogoBytes))
+                        try
                         {
-                            // Create an image resource from the memory stream
-                            var imageResource = new LinkedResource(memoryStream, MediaTypeNames.Image.Jpeg)
+                            await _userManager.ConfirmEmailAsync(identityUser, await _userManager.GenerateEmailConfirmationTokenAsync(identityUser));
+                            await _userManager.AddToRoleAsync(identityUser, employee.Role);
+                            _context.Employees.Add(newEmployee);
+                            await _context.SaveChangesAsync();
+
+                            // Assuming you have a method to get the logo as byte array from your business settings
+                            byte[] businessLogoBytes = setting.BusinessLogo; // Already a byte array from your settings
+
+                            using (var memoryStream = new MemoryStream(businessLogoBytes))
                             {
-                                ContentId = "business_logo", // This should match the cid in the email body
-                                TransferEncoding = TransferEncoding.Base64
-                            };
+                                // Create an image resource from the memory stream
+                                var imageResource = new LinkedResource(memoryStream, MediaTypeNames.Image.Jpeg)
+                                {
+                                    ContentId = "business_logo", // This should match the cid in the email body
+                                    TransferEncoding = TransferEncoding.Base64
+                                };
 
-                            var message = new MailMessage();
-                            message.From = new MailAddress(setting.ContactEmail); // Set your "from" email
-                            message.To.Add(employee.Email);
-                            message.Subject = "Welcome to the Team!";
-                            var htmlBody = $@"
-                                    <html>
-                                    <body style='font-family: Arial, sans-serif; text-align: center;'>
-                                        <div style='border: 1px solid #ddd; padding: 20px; border-radius: 5px;'>
-                                            <h2 style='color: #4CAF50;'>Welcome to {businessName}!</h2>
-                                            <p>Dear {employee.FirstName} {employee.LastName},</p>
-                                            <p>We are excited to have you as part of our team! Your account has been created successfully.</p>
-                                            <p><strong>Your Generated Password:</strong> <span style='color: #FF5733;'>{generatedPassword}</span></p>
-                                            <p>Please change your password after logging in to ensure your account's security.</p>
-                                            <p>If you have any questions or need assistance, feel free to reach out to us.</p>
-                                            <hr>
-                                        
-                                        </div>
-                                      <p style='margin-top: 20px;'>Best Regards,<br/>
-                                        {businessName} Team</p>
-                                        <p><a href='mailto:{setting.ContactEmail}'>{setting.ContactEmail}</a></p>
-                                        <p style='color: #FF0000;'><{businessName}</p>
-                                        <p style='color: #4CAF50;'><{business.Slogan}</p>
-                                        <p>{business.Street},{business.City},{business.PostalCode}</p>
-                                        <p>{business.StateProvince},{business.Country}</p>
-                                        <p>{setting.ContactPhone}</p>
-                                        <img src='cid:business_logo' alt='Business Logo' style='width: 100px; height: auto;' />
-                                    </body>
-                                    </html>";
+                                var message = new MailMessage();
+                                message.From = new MailAddress(setting.ContactEmail, businessName); // Set your "from" email
+                                message.To.Add(employee.Email);
+                                message.Subject = $"Welcome to {businessName}";
 
-                            // Send the email
-                          
+                                // HTML version
+                                var htmlBody = $@"
+                                <html>
+                                <body style='font-family: Arial, sans-serif; text-align: center;'>
+                                    <div style='border: 1px solid #ddd; padding: 20px; border-radius: 5px;'>
+                                        <h2 style='color: #4CAF50;'>Welcome to {businessName}!</h2>
+                                        <p>Dear {employee.FirstName} {employee.LastName},</p>
+                                        <p>Your account has been created successfully.</p>
+                                        <p><strong>Your Temporary Password:</strong> <span style='color: #FF5733;'>{generatedPassword}</span></p>
+                                        <p>Please change your password after logging in for security.</p>
+                                        <hr>
+                                        <p>Best Regards,<br/>{businessName} Team</p>
+                                    </div>
+                                    <img src='cid:business_logo' alt='Business Logo' style='width: 100px; height: auto;' />
+                                </body>
+                                </html>";
 
-                            var htmlView = AlternateView.CreateAlternateViewFromString(htmlBody, null, MediaTypeNames.Text.Html);
-                            htmlView.LinkedResources.Add(imageResource);
+                                                // Plain-text version
+                                                var plainTextBody = $@"
+                                Welcome to {businessName}!
 
-                            message.AlternateViews.Add(htmlView);
+                                Dear {employee.FirstName} {employee.LastName},
 
-                            await _emailSender.SendEmailAsync(employee.Email, "Welcome to the Team!", htmlBody);
+                                Your account has been created successfully.
+                                Your Temporary Password: {generatedPassword}
+
+                                Please change your password after logging in for security.
+
+                                Best Regards,
+                                {businessName} Team";
+
+                                // Create HTML view and attach the image
+                                var htmlView = AlternateView.CreateAlternateViewFromString(htmlBody, null, MediaTypeNames.Text.Html);
+                                htmlView.LinkedResources.Add(imageResource);
+                                message.AlternateViews.Add(htmlView);
+
+                                // Create plain text view
+                                var plainTextView = AlternateView.CreateAlternateViewFromString(plainTextBody, null, MediaTypeNames.Text.Plain);
+                                message.AlternateViews.Add(plainTextView);
+
+                                // Add priority and other headers to improve deliverability
+                                message.Headers.Add("X-Priority", "1 (Highest)");
+                                message.Headers.Add("X-Mailer", "MyBusinessMailer");
+                                message.Headers.Add("X-Sender", setting.ContactEmail);  // Sender Email
+
+                                // SPF and DKIM headers are set up on your domain, no need to modify code for that
+                                // Just ensure your domain DNS has SPF/DKIM records
+
+                                // Send the email
+                                await _emailSender.SendEmailAsync(employee.Email, message.Subject, htmlBody);
+                            }
+
+                            TempData["generatedPassword"] = generatedPassword;
+                            TempData["created"] = "Employee created successfully!";
+                            return RedirectToAction(nameof(Index));
                         }
-
-
-                        TempData["generatedPassword"] = generatedPassword;
-                        TempData["created"] = "Employee created successfully!";
-                        return RedirectToAction(nameof(Index));
+                        catch (Exception ex)
+                        {
+                            TempData["Error"] = $"Error sending welcome email: {ex.Message}";
+                        }
                     }
                     else
                     {
@@ -247,6 +268,8 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                         await SetLayoutData();
                         return View(employee);
                     }
+
+
                 }
                 catch (DbUpdateException dbEx)
                 {
@@ -532,32 +555,76 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
         private string GenerateRandomPassword()
         {
-            try
+            const int passwordLength = 12;
+            const string upperChars = "ABCDEFGHJKLMNOPQRSTUVWXYZ";
+            const string lowerChars = "abcdefghijklmnopqrstuvwxyz";
+            const string numberChars = "0123456789";
+            const string specialChars = "!@#$%^&*?_-";
+            const string allValidChars = upperChars + lowerChars + numberChars + specialChars;
+
+            string password;
+
+            do
             {
-                const int passwordLength = 12;
-                const string validChars = "ABCDEFGHJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*?_-";
-                var password = new StringBuilder();
-                using (var rng = new RNGCryptoServiceProvider())
+                password = GeneratePassword(passwordLength, upperChars, lowerChars, numberChars, specialChars, allValidChars);
+            }
+            while (!IsValidPassword(password)); // Keep generating until it meets all criteria
+
+            return password;
+        }
+
+        private string GeneratePassword(int length, string upperChars, string lowerChars, string numberChars, string specialChars, string allValidChars)
+        {
+            var password = new StringBuilder();
+            using (var rng = new RNGCryptoServiceProvider())
+            {
+                var randomBytes = new byte[length];
+                rng.GetBytes(randomBytes);
+
+                // Ensure at least one character from each required group
+                password.Append(upperChars[randomBytes[0] % upperChars.Length]);
+                password.Append(lowerChars[randomBytes[1] % lowerChars.Length]);
+                password.Append(numberChars[randomBytes[2] % numberChars.Length]);
+                password.Append(specialChars[randomBytes[3] % specialChars.Length]);
+
+                // Fill the rest of the password with random characters
+                for (int i = 4; i < length; i++)
                 {
-                    var randomBytes = new byte[passwordLength];
-                    rng.GetBytes(randomBytes);
-
-                    for (int i = 0; i < passwordLength; i++)
-                    {
-                        // Map each byte to a valid character
-                        int index = randomBytes[i] % validChars.Length;
-                        password.Append(validChars[index]);
-                    }
+                    int index = randomBytes[i] % allValidChars.Length;
+                    password.Append(allValidChars[index]);
                 }
+            }
 
-                return password.ToString();
-            }
-            catch (Exception ex)
+            return ShufflePassword(password.ToString());
+        }
+
+        private static bool IsValidPassword(string password)
+        {
+            // Check if the password contains at least one of each required character type
+            bool hasUpper = password.Any(char.IsUpper);
+            bool hasLower = password.Any(char.IsLower);
+            bool hasDigit = password.Any(char.IsDigit);
+            bool hasSpecial = password.Any(ch => "!@#$%^&*?_-".Contains(ch));
+
+            return hasUpper && hasLower && hasDigit && hasSpecial;
+        }
+
+        private static string ShufflePassword(string input)
+        {
+            var array = input.ToCharArray();
+            using (var rng = new RNGCryptoServiceProvider())
             {
-                // Log the exception
-                // Example: _logger.LogError(ex, "Error generating random password.");
-                throw new InvalidOperationException("An error occurred while generating the password.", ex);
+                var randomBytes = new byte[array.Length];
+                rng.GetBytes(randomBytes);
+
+                for (int i = array.Length - 1; i > 0; i--)
+                {
+                    int j = randomBytes[i] % (i + 1);
+                    (array[i], array[j]) = (array[j], array[i]);
+                }
             }
+
+            return new string(array);
         }
 
 

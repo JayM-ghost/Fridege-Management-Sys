@@ -89,23 +89,26 @@ namespace Ont3010_Project_YA2024.Models.CustomerLiaison
         [Display(Name = "Country")]
         public string Country { get; set; }
 
-      
-        [StringLength(256, ErrorMessage = "Password cannot exceed 256 characters.")]
-        [Display(Name = "Password")]
-        public string? Password { get; set; }
 
-        [Required(ErrorMessage = "Created Date is required.")]
+        [Required]
+        [StringLength(256)]
+        [Display(Name = "Password")]
+        public string Password { get; set; }
+
+        [Required]
         [Display(Name = "Created Date")]
         public DateTime CreatedDate { get; set; } = DateTime.Now;
 
+        [Required]
         [Display(Name = "Created By")]
-        public string? CreatedBy { get; set; }
+        public string CreatedBy { get; set; }
 
         [Display(Name = "Modified Date")]
         public DateTime? ModifiedDate { get; set; }
 
         [Display(Name = "Modified By")]
         public string? ModifiedBy { get; set; }
+
         public bool HasAllocations => FridgeAllocations?.Any() == true || ProcessAllocations?.Any() == true;
         [Display(Name = "Is Deleted")]
         public bool IsDeleted { get; set; } = false;

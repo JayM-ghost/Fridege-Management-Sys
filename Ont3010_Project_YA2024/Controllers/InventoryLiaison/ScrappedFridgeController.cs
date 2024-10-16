@@ -9,7 +9,7 @@ using Ont3010_Project_YA2024.Models.InventoryLiaison;
 
 namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 {
-    [Authorize(Roles = "Inventory Liaison")]
+    [Authorize(Roles = "Administrator, Inventory Liaison")]
     public class ScrappedFridgeController : BaseController
     {
 
@@ -20,11 +20,27 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         {
             _context = context;
         }
+        private void SetLayoutBasedOnRole()
+        {
+            if (User.IsInRole("Administrator"))
+            {
+                ViewData["Layout"] = "~/Views/Shared/_AdminLayout.cshtml";
+            }
+            else if (User.IsInRole("Inventory Liaison"))
+            {
+                ViewData["Layout"] = "~/Views/Shared/_InventoryLiaisonLayout.cshtml";
+            }
+            else
+            {
+                ViewData["Layout"] = "~/Views/Shared/_Layout.cshtml";
+            }
+        }
 
         // GET: ScrappedFridge
         [HttpGet]
         public async Task<IActionResult> Index(string searchString,int? fridgeId, DateTime? scrapeDate, string sortOrder, string sortDirection, int page = 1)
         {
+            SetLayoutBasedOnRole();
             await SetLayoutData();
 
             // Set default sorting values
@@ -91,61 +107,103 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 
         // GET: ScrappedFridge/Create
         [HttpGet]
-        public async Task<IActionResult> Create()
+        public async Task<IActionResult> Create(int id, string serialNumber)
         {
-            ViewData["FridgeId"] = new SelectList(_context.Fridges.Where(f => !f.IsScrapped), "FridgeId", "SerialNumber");
+            if (id <= 0 || string.IsNullOrEmpty(serialNumber))
+            {
+                return NotFound(); // Handle invalid parameters
+            }
+
+            // Attempt to find the fridge using both parts of the composite key
+            var fridge = await _context.Fridges
+                .FirstOrDefaultAsync(f => f.FridgeId == id && f.SerialNumber == serialNumber);
+
+            if (fridge == null)
+            {
+                return NotFound(); // Handle not found fridge
+            }
+
+            // Set any necessary layout data
+            SetLayoutBasedOnRole();
             await SetLayoutData();
-            return View();
+
+            // Prepare the scrapped fridge entry
+            var scrappedFridge = new ScrappedFridge
+            {
+                FridgeId = fridge.FridgeId,
+                FridgeSerialNumber = fridge.SerialNumber // Ensure the serial number is taken from the fridge
+            };
+
+            return View(scrappedFridge); // Pass the new scrapped fridge entry to the view
         }
 
         // POST: ScrappedFridge/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(ScrappedFridge scrappedFridge)
+        public async Task<IActionResult> Create(ScrappedFridge scrappedFridge, int id, string serialNumber)
         {
-            if (!ModelState.IsValid)
+            // Attempt to find the fridge using both parts of the composite key
+            var fridge = await _context.Fridges
+                .FirstOrDefaultAsync(f => f.FridgeId == id && f.SerialNumber == serialNumber);
+
+            if (fridge == null)
             {
-                // Check only by FridgeId
-                var fridge = await _context.Fridges
-                    .SingleOrDefaultAsync(f => f.FridgeId == scrappedFridge.FridgeId);
-
-                if (fridge != null)
-                {
-                    // Update the Fridge to indicate it's scrapped
-                    fridge.IsScrapped = true;
-                    fridge.IsInStock = false;
-                    fridge.IsAllocated = false;
-                    fridge.IsDeleted = false;
-                    _context.Update(fridge);
-
-                    scrappedFridge.CreatedBy = User.Identity.Name;
-                    scrappedFridge.CreatedDate = DateTime.Now;
-                    scrappedFridge.ScrapDate = DateTime.Now;
-                    scrappedFridge.FridgeSerialNumber = fridge.SerialNumber;
-
-                    scrappedFridge.EmployeeId = _context.Employees
-                    .Where(e => e.Email == User.Identity.Name) // or another logic
-                    .Select(e => e.EmployeeId)
-                   .FirstOrDefault();
-
-                    // Validate EmployeeId
-                    if (scrappedFridge.EmployeeId == 0)
-                    {
-                        ModelState.AddModelError("", "Employee ID is not valid.");
-                        ViewData["FridgeId"] = new SelectList(_context.Fridges.Where(f => !f.IsScrapped), "FridgeId", "SerialNumber", scrappedFridge.FridgeId);
-                        return View(scrappedFridge);
-                    }
-                    _context.ScrappedFridges.Add(scrappedFridge);
-                    await _context.SaveChangesAsync();
-                    return RedirectToAction(nameof(Index));
-                }
-
                 ModelState.AddModelError("", "Fridge not found.");
             }
+            else
+            {
+                if (!ModelState.IsValid)
+                {
+                    try
+                    {
+                        // Update the Fridge to indicate it's scrapped
+                        fridge.IsScrapped = true;
+                        fridge.IsInStock = false;
+                        fridge.IsAllocated = false;
+                        fridge.IsDeleted = false;
+                        _context.Update(fridge);
 
-            ViewData["FridgeId"] = new SelectList(_context.Fridges.Where(f => !f.IsScrapped), "FridgeId", "SerialNumber", scrappedFridge.FridgeId);
+                        // Set properties for the scrapped fridge entry
+                        scrappedFridge.CreatedBy = User.Identity.Name;
+                        scrappedFridge.CreatedDate = DateTime.Now;
+                        scrappedFridge.ScrapDate = DateTime.Now;
+                        scrappedFridge.FridgeSerialNumber = fridge.SerialNumber; // Correctly set FridgeSerialNumber
+
+                        // Get EmployeeId based on the logged-in user
+                        scrappedFridge.EmployeeId = _context.Employees
+                            .Where(e => e.Email == User.Identity.Name)
+                            .Select(e => e.EmployeeId)
+                            .FirstOrDefault();
+
+                        // Validate EmployeeId
+                        if (scrappedFridge.EmployeeId == 0)
+                        {
+                            ModelState.AddModelError("", "Employee ID is not valid.");
+                        }
+                        else
+                        {
+                            // If all validations pass, save the scrapped fridge entry
+                            _context.ScrappedFridges.Add(scrappedFridge);
+                            await _context.SaveChangesAsync();
+                            TempData["success"] = "Fridge scrapped successfully!";
+                            return RedirectToAction(nameof(Index));
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        ModelState.AddModelError("", "An error occurred while saving changes: " + ex.Message);
+                    }
+                }
+            }
+
+            // If we reach here, something went wrong, so we need to repopulate the view data
+            SetLayoutBasedOnRole();
+            await SetLayoutData();
             return View(scrappedFridge);
         }
+
+
+
 
         [HttpPost]
         public async Task<IActionResult> Restore(int FridgeId, string FridgeSerialNumber, int EmployeeId)

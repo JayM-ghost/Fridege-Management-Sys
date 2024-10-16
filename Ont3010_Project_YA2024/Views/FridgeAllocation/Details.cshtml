@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Fridge Allocation Details";
-    Layout = "~/Views/Shared/_CustomerLiaisonLayout.cshtml";
+    Layout = ViewData["Layout"] as string;
 }
 <div class="Fridge-details-container">
     <div class="fridge-allocation-details">
@@ -42,12 +42,6 @@
                     @Model.Duration
                 </dd>
 
-                <dt class="col-sm-3 font-weight-bold">
-                    @Html.DisplayNameFor(model => model.Quantity)
-                </dt>
-                <dd class="col-sm-9">
-                    @Model.Quantity
-                </dd>
 
                 <dt class="col-sm-3 font-weight-bold">
                     @Html.DisplayNameFor(model => model.SpecialInstructions)
@@ -110,16 +104,26 @@
                         Delivery/Pickup Date
                     </dt>
                     <dd class="col-sm-9">
-                        @Model.ProcessAllocations.OrderByDescending(pa => pa.LastModifiedDate).FirstOrDefault()?.DeliveryPickupDate.ToString("d")
+                        @Model.ProcessAllocations.OrderByDescending(pa => pa.LastModifiedDate).FirstOrDefault()?.AllocationDate.ToString("d")
                     </dd>
                 }
             </dl>
         </div>
 
         <div class="mt-3">
-            <a asp-action="Index" class="btn btn-secondary">
-                <i class="fas fa-arrow-left"></i> Back to List
+            @if (User.IsInRole("Administrator"))
+            {
+                <div class="mb-3">
+                    <a asp-controller="Customer" asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Customers
+                    </a>
+                </div>
+            }
+            else {
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to List
             </a>
+            }
         </div>
     </div>
 </div>
@@ -180,4 +184,14 @@
             font-weight: 700;
         }
     </style>
+    <script>
+        // Function to hide TempData messages after 3 seconds
+        $(document).ready(function () {
+            setTimeout(function () {
+                $("#createdMessage").fadeOut();
+                $("#deletedMessage").fadeOut();
+                $("#updatedMessage").fadeOut();
+            }, 3000);
+        });
+    </script>
 }

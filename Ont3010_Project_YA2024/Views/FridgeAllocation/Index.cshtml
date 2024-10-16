@@ -2,7 +2,42 @@
 
 @{
     ViewData["Title"] = "Fridge Allocations";
-    Layout = "~/Views/Shared/_CustomerLiaisonLayout.cshtml";
+    Layout = ViewData["Layout"] as string;
+}
+@if (TempData["created"] != null)
+{
+    <div id="createdMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["created"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["deleted"] != null)
+{
+    <div id="deletedMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-trash-alt"></i> @TempData["deleted"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["updated"] != null)
+{
+    <div id="updatedMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-pencil-alt"></i> @TempData["updated"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["restored"] != null)
+{
+    <div id="restoredMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-undo-alt"></i> @TempData["restored"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div id="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
 }
 <div class="Fridge-details-container">
     <h1 class="text-center">
@@ -10,11 +45,7 @@
     </h1>
 
     <div class="container mt-4">
-        <div class="mb-3">
-            <a asp-action="Create" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Create New Fridge Allocation
-            </a>
-        </div>
+       
         <div class="container mt-4">
             <div class="row mb-3">
                 <div class="col-md-12">
@@ -59,7 +90,6 @@
 
                             <th>Allocation Date</th>
                             <th>Duration (Months)</th>
-                            <th>Quantity</th>
                             <th>Special Instructions</th>
                             <th>Actions</th>
                         </tr>
@@ -73,7 +103,7 @@
 
                                 <td>@item.AllocationDate.ToString("d")</td>
                                 <td>@item.Duration</td>
-                                <td>@item.Quantity</td>
+                            
                                 <td>@item.SpecialInstructions</td>
                                 <td>
                                     <a asp-action="Details" asp-route-id="@item.FridgeAllocationId" class="btn btn-info btn-sm">
@@ -114,6 +144,14 @@
                     </div>
                 }
             </div>
+        @if (User.IsInRole("Administrator"))
+        {
+            <div class="mb-3">
+                <a asp-controller="Customer" asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Customers 
+                </a>
+            </div>
+        }
         </div>
     </div>
     @section Scripts {
@@ -210,4 +248,19 @@
                 background-color: #f1f1f1;
             }
         </style>
+    <script>
+        // Function to hide TempData messages after 3 seconds
+        // Function to hide TempData messages after 3 seconds
+        $(document).ready(function () {
+            setTimeout(function () {
+                $("#createdMessage").fadeOut();
+                $("#deletedMessage").fadeOut();
+                $("#updatedMessage").fadeOut();
+                $("#restoredMessage").fadeOut();
+                $("#errorMessage").fadeOut();
+            }, 3000);
+        });
+
+    </script>
+    
     }

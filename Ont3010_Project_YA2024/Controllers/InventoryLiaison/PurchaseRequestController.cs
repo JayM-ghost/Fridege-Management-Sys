@@ -97,8 +97,10 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                 purchaseRequest.CreatedDate = DateTime.Now;
                 _context.Add(purchaseRequest);
                 await _context.SaveChangesAsync();
+                TempData["created"] = "Purchase request created successfully!";
                 return RedirectToAction(nameof(Index));
             }
+            TempData["Error"] = "There was an error creating the purchase request. Please check the form and try again.";
             ViewData["FridgeId"] = new SelectList(_context.Fridges.Where(f => f.IsInStock), "FridgeId", "ModelType", purchaseRequest.FridgeId);
             await SetLayoutData();
             return View(purchaseRequest);
