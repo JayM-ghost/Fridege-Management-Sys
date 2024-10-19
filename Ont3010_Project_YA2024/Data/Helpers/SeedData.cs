@@ -20,6 +20,7 @@ public static class SeedData
             "Purchasing Manager",
             "Maintenance Technician",
             "Fault Technician",
+            "Supplier",
             "Customer"
         };
 

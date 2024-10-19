@@ -86,6 +86,12 @@
                         <i class="fas fa-arrow-left"></i> Back to Home
                     </a>
                 }
+                else if (User.IsInRole("Supplier"))
+                {
+                    <a asp-controller="Supplier" asp-action="Index" asp-route-id="@Model.Employee.EmployeeId" class="btn btn-secondary btn-custom">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </a>
+                }
             </div>
         </form>
     </div>

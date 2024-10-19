@@ -223,6 +223,10 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
                     {
                         return LocalRedirect("/PurchasingManager");
                     }
+                    else if (roles.Contains("Supplier"))
+                    {
+                        return LocalRedirect("/Supplier");
+                    }
                     else
                     {
                         return LocalRedirect(returnUrl);
