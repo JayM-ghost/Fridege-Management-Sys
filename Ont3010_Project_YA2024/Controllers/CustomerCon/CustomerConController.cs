@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
+using Ont3010_Project_YA2024.Models;
 using Ont3010_Project_YA2024.Models.CustomerLiaison;
 using System.Security.Claims;
 
@@ -21,8 +23,8 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerCon
             BusinessService businessService,
             ApplicationDbContext context,
             ILogger<CustomerConController> logger,
-            UserManager<IdentityUser> userManager)
-            : base(businessService, context)
+            UserManager<IdentityUser> userManager, INotificationService notificationService)
+            : base(businessService, context, notificationService)
         {
             _logger = logger;
             _userManager = userManager;
@@ -32,63 +34,62 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerCon
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            await SetLayoutData(); // Make sure layout data is set
-            return View(); // Returns full view including layout
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> ViewAllocation()
-        {
-            // Get the currently logged-in user's email
+            // Get the logged-in customer's email
             var userEmail = User.FindFirstValue(ClaimTypes.Email);
-
-            // Retrieve the customer associated with the logged-in user's email
             var customer = await _context.Customers
                 .FirstOrDefaultAsync(c => c.EmailAddress == userEmail);
 
-            // Check if the customer exists
             if (customer == null)
             {
                 ViewBag.Message = "Customer not found.";
-                return View("NoAllocations"); // Redirect to a view that informs the user
+                return View();
             }
 
-            // Retrieve all fridge allocations for this customer
+            // Fetch all fridge allocations for this customer
             var fridgeAllocations = await _context.FridgeAllocations
                 .Include(f => f.Fridge)
-                .Include(f => f.ProcessAllocations)
-                .Where(f => f.CustomerId == customer.CustomerId) // Use the CustomerId to filter allocations
+                .Where(f => f.CustomerId == customer.CustomerId)
                 .ToListAsync();
 
-            // Check if there are any allocations
-            if (fridgeAllocations == null || !fridgeAllocations.Any())
+            // Fetch all processed allocations for comparison
+            var processedAllocationIds = await _context.ProcessAllocations
+                .Where(pa => pa.FridgeAllocationId > 0) // Ensure it's a valid ID
+                .Select(pa => pa.FridgeAllocationId)
+                .ToListAsync();
+
+            // Count processed and unprocessed allocations
+            var processedAllocations = fridgeAllocations
+                .Count(f => processedAllocationIds.Contains(f.FridgeAllocationId));
+
+            var unprocessedAllocations = fridgeAllocations.Count - processedAllocations;
+
+            // Prepare the data for the graph
+            var allocationData = new AllocationGraphData
             {
-                ViewBag.Message = "You do not have any allocations associated with your account.";
-                await SetLayoutData();
-                return View("NoAllocations"); // Redirect to a view that informs the user
-            }
+                Processed = processedAllocations,
+                Unprocessed = unprocessedAllocations
+            };
 
-            await SetLayoutData(); // Ensure layout data is set for the view
-
-            // Return the list of fridge allocations to the view
-            return View("FridgeAllocationsList", fridgeAllocations); // Pass the allocations to the view
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> ViewAllocationDetail(int id)
-        {
-            var allocation = await _context.FridgeAllocations
-                .Include(f => f.Fridge)
-                .Include(f => f.ProcessAllocations)
-                .FirstOrDefaultAsync(a => a.FridgeAllocationId == id);
-
-            if (allocation == null)
-            {
-                return NotFound(); // Handle not found scenario
-            }
+            // Set up layout and view data
             await SetLayoutData();
-            return View(allocation); // Return the view with the allocation details
+
+            // Pass the customer, allocations data, and graph data to the view
+            var viewModel = new CustomerDashboardViewModel
+            {
+                Customer = customer,
+                RecentFridgeAllocations = fridgeAllocations.Take(5).ToList(), // Take 5 most recent
+                TotalAllocations = fridgeAllocations.Count,
+                ProcessedAllocations = processedAllocations,
+                UnprocessedAllocations = unprocessedAllocations,
+                AllocationGraphData = allocationData
+            };
+
+            return View(viewModel);
         }
+
+
+
+
 
     }
 }

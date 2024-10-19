@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 
 namespace Ont3010_Project_YA2024.Controllers.Admin
 {
@@ -17,8 +18,8 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
     {
         private readonly ApplicationDbContext _context;
 
-        public SettingController(BusinessService businessService, ApplicationDbContext context)
-            : base(businessService, context)
+        public SettingController(BusinessService businessService, ApplicationDbContext context, INotificationService notificationService)
+            : base(businessService, context,notificationService)
         {
             _context = context;
         }
@@ -34,6 +35,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         public async Task<IActionResult> Edit()
         {
             await SetLayoutData();
+           await EmployeeNotification();
             try
             {
                 var setting = await _context.Settings

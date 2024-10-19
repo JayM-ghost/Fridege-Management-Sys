@@ -4,6 +4,7 @@ using Ont3010_Project_YA2024.Models.admin;
 using Ont3010_Project_YA2024.Models.CustomerLiaison;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 using Ont3010_Project_YA2024.Models;
+using Ont3010_Project_YA2024.Data.Notifications;
 
 
 
@@ -27,6 +28,8 @@ namespace Ont3010_Project_YA2024.Data
         public DbSet<ScrappedFridge> ScrappedFridges { get; set; }
         public DbSet<ProcessAllocation> ProcessAllocations { get; set; }
         public DbSet<PurchaseRequest> PurchaseRequests { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
+        public DbSet<EmployeeNotificationStatus> EmployeeNotificationStatuses { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

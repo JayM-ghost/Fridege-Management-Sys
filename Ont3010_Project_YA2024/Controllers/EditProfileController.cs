@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 using Ont3010_Project_YA2024.Models.admin;
 using System.Text;
 
@@ -19,8 +20,8 @@ namespace Ont3010_Project_YA2024.Controllers
         private readonly IWebHostEnvironment _webHostEnvironment;
 
         public EditProfileController(BusinessService businessService, ApplicationDbContext context, UserManager<IdentityUser> userManager, RoleManager<IdentityRole> roleManager,
-                                  IWebHostEnvironment webHostEnvironment)
-                                   : base(businessService, context)
+                                  IWebHostEnvironment webHostEnvironment, INotificationService notificationService)
+                                   : base(businessService, context, notificationService)
         {
             _context = context;
             _userManager = userManager;

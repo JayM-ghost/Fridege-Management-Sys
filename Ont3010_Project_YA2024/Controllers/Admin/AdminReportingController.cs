@@ -4,6 +4,7 @@ using Ont3010_Project_YA2024.Data;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data.InventoryLiaisonRepServices;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 
 namespace Ont3010_Project_YA2024.Controllers.Admin
 {
@@ -15,13 +16,14 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         private readonly GenerateFridgeReportPdf _pdfReportService;
         private readonly GenerateFridgeReportExcel _excelReportService;
 
-        public AdminReportingController(BusinessService businessService, ApplicationDbContext context, PdfService pdfService, ExcelService excelService, GenerateFridgeReportPdf pdfReportService, GenerateFridgeReportExcel excelReportService)
-              : base(businessService, context)
+        public AdminReportingController(BusinessService businessService, ApplicationDbContext context, PdfService pdfService, ExcelService excelService, GenerateFridgeReportPdf pdfReportService, GenerateFridgeReportExcel excelReportService, INotificationService notificationService)
+     : base(businessService, context, notificationService) // Pass notificationService to BaseController
         {
             _context = context;
             _pdfService = pdfService;
             _excelService = excelService;
         }
+
 
         public async Task<IActionResult> Index(string startDate, string endDate)
         {
@@ -106,6 +108,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
             ViewBag.FridgePieChartValues = fridgePieChartData.Select(d => d.Count).ToArray();
 
             await SetLayoutData();
+            await EmployeeNotification();
             return View("Index");
         }
 

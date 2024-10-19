@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.SqlServer.Server;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 using Ont3010_Project_YA2024.Models;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 using System.Diagnostics;
@@ -14,13 +15,29 @@ namespace Ont3010_Project_YA2024.Controllers
     {
         private readonly ILogger<HomeController> _logger;
         private readonly IEmailSender _emailSender;
-        public HomeController(BusinessService businessService, ApplicationDbContext context, ILogger<HomeController> logger, IEmailSender emailSender)
-         : base(businessService, context) // Provide all required parameters here
+        public HomeController(BusinessService businessService, ApplicationDbContext context, ILogger<HomeController> logger, IEmailSender emailSender, INotificationService notificationService)
+         : base(businessService, context, notificationService) // Provide all required parameters here
         {
             _logger = logger;
             _emailSender = emailSender;
         }
 
+
+        private void SetLayoutBasedOnRole()
+        {
+            if (User.IsInRole("Administrator"))
+            {
+                ViewData["Layout"] = "~/Views/Shared/_AdminLayout.cshtml";
+            }
+            else if (User.IsInRole("Customer Liaison"))
+            {
+                ViewData["Layout"] = "~/Views/Shared/_CustomerLiaisonLayout.cshtml";
+            }
+            else
+            {
+                ViewData["Layout"] = "~/Views/Shared/_Layout.cshtml";
+            }
+        }
         public async Task<IActionResult> Index()
         {
             await SetLayoutData(); // Set layout data
@@ -90,7 +107,7 @@ namespace Ont3010_Project_YA2024.Controllers
         public async Task<IActionResult> Products(int pageNumber = 1, int pageSize = 10)
         {
             await SetLayoutData();
-
+            SetLayoutBasedOnRole();
             // Fetch fridges that are in stock, not scrapped, not deleted, and not allocated
             var fridgesQuery = _context.Fridges
                 .Where(f => f.IsInStock && !f.IsScrapped && !f.IsDeleted && !f.IsAllocated);
@@ -112,7 +129,7 @@ namespace Ont3010_Project_YA2024.Controllers
                 CurrentPage = pageNumber,
                 TotalPages = (int)Math.Ceiling(totalFridges / (double)pageSize)
             };
-
+            SetLayoutBasedOnRole();
             return View(viewModel);
         }
 
@@ -155,9 +172,10 @@ namespace Ont3010_Project_YA2024.Controllers
 
             if (fridge == null)
             {
+                SetLayoutBasedOnRole();
                 return PartialView("_Error"); // Optionally return an error partial view if fridge not found
             }
-
+            SetLayoutBasedOnRole();
             return PartialView("_FridgeDetails", fridge); // Return a partial view with fridge details
         }
 

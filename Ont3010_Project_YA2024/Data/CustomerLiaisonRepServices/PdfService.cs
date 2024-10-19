@@ -64,7 +64,7 @@ namespace Ont3010_Project_YA2024.Data.CustomerLiaisonRepServices
                     logoAddressTable.AddCell(new Cell().Add(new Paragraph("No Logo Available"))
                         .SetBorder(Border.NO_BORDER));
                 }
-                string formattedAddress = $"{street}\n{city}\n{postalCode}\n{stateProvince}\n{country}";
+                string formattedAddress = $"{contactEmail}\n{contactPhone}\n{street}\n{city}\n{postalCode}\n{stateProvince}\n{country}";
                 // Prepare formatted address
                 var addressParagraph = new Paragraph(formattedAddress)
                     .SetFontSize(12)
@@ -81,7 +81,10 @@ namespace Ont3010_Project_YA2024.Data.CustomerLiaisonRepServices
                     .SetTextAlignment(TextAlignment.CENTER)
                     .SetFontSize(22)
                     .SetBold());
-
+                document.Add(new Paragraph($"Report Date Range: {FormatDate(startDate)} to {FormatDate(endDate)}")
+                  .SetTextAlignment(TextAlignment.LEFT)
+                  .SetFontSize(12)
+                  .SetMarginTop(5));
                 // Add Report Date
                 document.Add(new Paragraph($"Report Date: {DateTime.Now:dd MMMM yyyy}")
                     .SetTextAlignment(TextAlignment.LEFT)
@@ -95,16 +98,16 @@ namespace Ont3010_Project_YA2024.Data.CustomerLiaisonRepServices
                 .SetPadding(2); // Reduced padding for the cells
 
                 // Adding headers with smaller font size
-                table.AddHeaderCell("Customer ID").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(4);
-                table.AddHeaderCell("First Name").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(4);
-                table.AddHeaderCell("Last Name").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(4);
-                table.AddHeaderCell("Email Address").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(4);
-                table.AddHeaderCell("Phone Number").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(4);
-                table.AddHeaderCell("Business Name").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(4);
-                table.AddHeaderCell("Business Role").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(4);
-                table.AddHeaderCell("City").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(4);
-                table.AddHeaderCell("Country").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(4);
-                table.AddHeaderCell("Created Date").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(4);
+                table.AddHeaderCell("Customer ID").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(6);
+                table.AddHeaderCell("First Name").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(6);
+                table.AddHeaderCell("Last Name").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(6);
+                table.AddHeaderCell("Email Address").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(6);
+                table.AddHeaderCell("Phone Number").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(6);
+                table.AddHeaderCell("Business Name").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(6);
+                table.AddHeaderCell("Business Role").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(6);
+                table.AddHeaderCell("City").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(6);
+                table.AddHeaderCell("Country").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(6);
+                table.AddHeaderCell("Created Date").SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetFontSize(6);
 
                 foreach (var customer in customers)
                 {
@@ -128,18 +131,21 @@ namespace Ont3010_Project_YA2024.Data.CustomerLiaisonRepServices
                       .SetTextAlignment(TextAlignment.RIGHT)
                       .SetMarginTop(20)
                       .SetFontSize(10));
-                document.Add(new Paragraph($"Contact Email: {contactEmail}")
-                       .SetTextAlignment(TextAlignment.LEFT)
-                       .SetMarginTop(20)
-                       .SetFontSize(10));
-                document.Add(new Paragraph($"Contact Phone: {contactPhone}")
-                   .SetTextAlignment(TextAlignment.LEFT)
-                       .SetMarginTop(20)
-                       .SetFontSize(10));
                 document.Close();
 
                 return memoryStream.ToArray();
             }
+
+
+        }
+
+        private string FormatDate(string dateString)
+        {
+            if (DateTime.TryParse(dateString, out DateTime date))
+            {
+                return date.ToString("MMMM dd, yyyy");
+            }
+            return dateString; // Return original if parsing fails
         }
     }
 }

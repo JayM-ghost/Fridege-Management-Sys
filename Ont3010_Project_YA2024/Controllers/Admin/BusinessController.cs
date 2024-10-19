@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 using Ont3010_Project_YA2024.Models.admin;
 using System.Linq;
 using System.Threading.Tasks;
@@ -14,8 +15,8 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
     {
         private readonly ApplicationDbContext _context;
 
-        public BusinessController(BusinessService businessService, ApplicationDbContext context)
-                   : base(businessService, context) // Pass both required parameters to the base constructor
+        public BusinessController(BusinessService businessService, ApplicationDbContext context, INotificationService notificationService)
+                   : base(businessService, context, notificationService) // Pass both required parameters to the base constructor
         {
             _context = context;
         }
@@ -25,6 +26,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         // GET: Business/Edit
         public async Task<IActionResult> Edit()
         {
+            await EmployeeNotification();
             await SetLayoutData();
             // Log or debug here to ensure the method is called
             var business = await _context.Businesses.FirstOrDefaultAsync(b => b.BusinessId == 1);

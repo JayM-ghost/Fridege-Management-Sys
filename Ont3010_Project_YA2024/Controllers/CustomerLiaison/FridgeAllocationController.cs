@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 using Ont3010_Project_YA2024.Models.CustomerLiaison;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 
@@ -15,8 +16,8 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
 
         private readonly ApplicationDbContext _context;
 
-        public FridgeAllocationController(BusinessService businessService, ApplicationDbContext context)
-             : base(businessService, context)
+        public FridgeAllocationController(BusinessService businessService, ApplicationDbContext context, INotificationService notificationService)
+             : base(businessService, context, notificationService)
         {
             _context = context;
         }
@@ -40,6 +41,7 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
         public async Task<IActionResult> Index(string searchString, string sortOrder, string sortDirection, DateTime? allocationDate, int page = 1)
         {
             SetLayoutBasedOnRole();
+            await EmployeeNotification();
             await SetLayoutData();
 
             // Debug log to check if searchString is being received
@@ -121,7 +123,7 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
             };
         }
 
-
+        // GET: FridgeAllocation/Create
         public async Task<IActionResult> Create(int? id)
         {
             // Fetch customers and combine first and last name
@@ -142,6 +144,14 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
             // Pass customer data for select dropdown
             ViewBag.CustomerList = new SelectList(customers, "CustomerId", "FullName");
 
+            // Set fridges for dropdown
+            ViewBag.Fridges = fridges.Select(f => new
+            {
+                f.FridgeId,
+                f.SerialNumber,
+                FridgeName = f.ModelType // Make sure this property exists in your Fridge model
+            }).ToList();
+
             // Fetch full name and ID for the selected customer from URL
             if (id.HasValue)
             {
@@ -156,20 +166,31 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
                 ViewBag.CustomerId = selectedCustomer.CustomerId; // Pass CustomerId for hidden field
             }
 
-            ViewBag.FridgeId = new SelectList(fridges, "FridgeId", "SerialNumber");
             SetLayoutBasedOnRole();
+            await EmployeeNotification();
             await SetLayoutData();
             return View();
         }
-
-
-
 
         // POST: FridgeAllocation/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(FridgeAllocation fridgeAllocation)
         {
+            // Fetch available fridges again to populate dropdown in case of an error
+            var fridges = await _context.Fridges
+                .Where(f => !f.IsScrapped && !f.IsDeleted && !f.IsAllocated && f.IsInStock)
+                .Select(f => new
+                {
+                    f.FridgeId,
+                    f.SerialNumber,
+                    FridgeName = f.ModelType
+                })
+                .ToListAsync();
+
+            // Set ViewBag for dropdown
+            ViewBag.Fridges = fridges;
+
             var employeeId = _context.Employees
                 .Where(e => e.Email == User.Identity.Name) // Logic to get EmployeeId
                 .Select(e => e.EmployeeId)
@@ -180,6 +201,7 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
                 ModelState.AddModelError("", "Employee ID is not valid.");
                 SetLayoutBasedOnRole();
                 await SetLayoutData();
+                await EmployeeNotification();
                 return View(fridgeAllocation); // Return view on error
             }
 
@@ -198,45 +220,42 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
             // Set CustomerId in fridgeAllocation
             fridgeAllocation.CustomerId = customer.CustomerId;  // This is where you set the CustomerId
 
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                var fridges = await _context.Fridges
-                    .Where(f => !f.IsScrapped && !f.IsDeleted && !f.IsAllocated && f.IsInStock)
-                    .ToListAsync();
+                var fridge = await _context.Fridges
+                    .SingleOrDefaultAsync(f => f.FridgeId == fridgeAllocation.FridgeId);
 
-                ViewBag.FridgeId = new SelectList(fridges, "FridgeId", "SerialNumber", fridgeAllocation.FridgeId);
-                SetLayoutBasedOnRole();
-                await SetLayoutData();
-                return View(fridgeAllocation);
+                if (fridge == null || fridge.IsScrapped)
+                {
+                    ModelState.AddModelError("", "Fridge is either scrapped or does not exist.");
+                    SetLayoutBasedOnRole();
+                    await SetLayoutData();
+                    return View(fridgeAllocation); // Return view on error
+                }
+
+                fridgeAllocation.SerialNumber = fridge.SerialNumber;
+                fridgeAllocation.EmployeeId = employeeId;
+                fridgeAllocation.AllocationDate = DateTime.Now;
+                fridgeAllocation.IsProcessed = false;
+                fridgeAllocation.CreatedDate = DateTime.Now;
+                fridgeAllocation.CreatedBy = User.Identity.Name;
+
+                // Add fridge allocation and update fridge status
+                _context.FridgeAllocations.Add(fridgeAllocation);
+                fridge.IsAllocated = true;
+                _context.Fridges.Update(fridge);
+
+                await _context.SaveChangesAsync();
+                TempData["created"] = "Fridge Allocation created successfully!";
+                return RedirectToAction(nameof(Index));
             }
 
-            var fridge = await _context.Fridges
-                .SingleOrDefaultAsync(f => f.FridgeId == fridgeAllocation.FridgeId);
-
-            if (fridge == null || fridge.IsScrapped)
-            {
-                ModelState.AddModelError("", "Fridge is either scrapped or does not exist.");
-                SetLayoutBasedOnRole();
-                await SetLayoutData();
-                return View(fridgeAllocation); // Return view on error
-            }
-
-            fridgeAllocation.SerialNumber = fridge.SerialNumber;
-            fridgeAllocation.EmployeeId = employeeId;
-            fridgeAllocation.AllocationDate = DateTime.Now;
-            fridgeAllocation.IsProcessed = false;
-            fridgeAllocation.CreatedDate = DateTime.Now;
-            fridgeAllocation.CreatedBy = User.Identity.Name;
-
-            // Add fridge allocation and update fridge status
-            _context.FridgeAllocations.Add(fridgeAllocation);
-            fridge.IsAllocated = true;
-            _context.Fridges.Update(fridge);
-
-            await _context.SaveChangesAsync();
-            TempData["created"] = "Fridge Allocation created successfully!";
-            return RedirectToAction(nameof(Index));
+            SetLayoutBasedOnRole();
+            await SetLayoutData();
+            await EmployeeNotification();
+            return View(fridgeAllocation); // Return view with model errors
         }
+
 
 
 
@@ -276,6 +295,7 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
             ViewBag.AllocatedBy = allocatedBy;
             SetLayoutBasedOnRole();
             await SetLayoutData();
+            await EmployeeNotification();
             return View(fridgeAllocation); // Return the original fridgeAllocation model, or you could pass a view model
         }
 

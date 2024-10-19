@@ -7,16 +7,19 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
+using Ont3010_Project_YA2024.Models;
 using Ont3010_Project_YA2024.Models.admin;
 using System.Net.Mail;
 using System.Net.Mime;
 using System.Security.Cryptography;
 using System.Text;
+using static iText.StyledXmlParser.Jsoup.Select.Evaluator;
 
 
 namespace Ont3010_Project_YA2024.Controllers.Admin
 {
-   // [Authorize(Roles = "Administrator")]
+    // [Authorize(Roles = "Administrator")]
     public class EmployeeController : BaseController
     {
         private readonly ApplicationDbContext _context;
@@ -24,11 +27,11 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly IEmailSender _emailSender;
 
-        private readonly IWebHostEnvironment _webHostEnvironment; 
+        private readonly IWebHostEnvironment _webHostEnvironment;
 
         public EmployeeController(BusinessService businessService, ApplicationDbContext context, UserManager<IdentityUser> userManager, RoleManager<IdentityRole> roleManager,
-                                  IWebHostEnvironment webHostEnvironment, IEmailSender emailSender)
-                                   : base(businessService, context)
+                                  IWebHostEnvironment webHostEnvironment, IEmailSender emailSender, INotificationService notificationService)
+                                   : base(businessService, context, notificationService)
         {
             _context = context;
             _userManager = userManager;
@@ -48,6 +51,8 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         public async Task<IActionResult> Index(string searchString, string sortOrder, string sortDirection, int page = 1)
         {
             await SetLayoutData();
+
+            await EmployeeNotification();
 
             // Set default values
             sortDirection = string.IsNullOrEmpty(sortDirection) ? "asc" : sortDirection;
@@ -106,13 +111,37 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         }
 
 
+        public async Task<IActionResult> MarkAsRead(int id)
+            {
+                var userEmail = User.Identity.Name;
+
+                    // Retrieve the employee by their email
+                    var employee = await _context.Employees.FirstOrDefaultAsync(e => e.Email == userEmail);
+
+                    // Find the notification status for this employee and notification
+                    var status = await _context.EmployeeNotificationStatuses
+                        .FirstOrDefaultAsync(s => s.NotificationId == id && s.EmployeeId == employee.EmployeeId);
+
+                if (status != null && !status.IsRead)
+                {
+                    status.IsRead = true;
+                    _context.Update(status);
+                    await _context.SaveChangesAsync();
+                }
+
+                return RedirectToAction("Index");
+            }
 
 
-        // GET: Employee Create
 
-        public async Task<IActionResult> Create()
+
+// GET: Employee Create
+
+public async Task<IActionResult> Create()
         {
             await SetLayoutData();
+            await EmployeeNotification();
+
             return View();
         }
 
@@ -184,6 +213,62 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                             _context.Employees.Add(newEmployee);
                             await _context.SaveChangesAsync();
 
+
+                            // Save the new employee in the database
+                            _context.Employees.Add(newEmployee);
+                            await _context.SaveChangesAsync();
+
+                            // Step 2: Get the EmployeeId of the newly created employee
+                            var brendEmployee = await _context.Employees
+                                .FirstOrDefaultAsync(e => e.Email == newEmployee.Email);
+
+                            // Step 3: Get the ActionBy (the person who created the employee)
+                            var actionByEmployee = await _context.Employees
+                                .FirstOrDefaultAsync(e => e.Email == User.Identity.Name);
+
+                            var actionBy = actionByEmployee != null ?
+                                $"{actionByEmployee.FirstName} {actionByEmployee.LastName}" :
+                                User.Identity.Name; // Fallback to email if name is not found
+
+                            // Step 4: Create a notification after employee is created
+                            var notification = new Notification
+                            {
+                                Message = $"Employee {brendEmployee.FirstName} {brendEmployee.LastName} was created successfully.", // Use the correct employee's name
+                                ActionBy = actionBy,  // Use the full name of the user who created the employee
+                                EmployeeId = brendEmployee.EmployeeId, // Use the correct employee Id from the database
+                                Date = DateTime.Now
+                            };
+
+                            // Fetch all administrators
+                            var administrators = await _context.Employees
+                                .Where(e => e.Role == "Administrator")
+                                .ToListAsync();
+
+                            // Add notification to database
+                            await _context.Notifications.AddAsync(notification);
+                            await _context.SaveChangesAsync();
+
+                            // Create EmployeeNotificationStatus for all administrators
+                            foreach (var admin in administrators)
+                            {
+                                var status = new EmployeeNotificationStatus
+                                {
+                                    EmployeeId = admin.EmployeeId,
+                                    NotificationId = notification.Id,
+                                    IsRead = false // Set IsRead to false by default for all admins
+                                };
+
+                                // Mark as read if the admin is the one who created the employee
+                                if (admin.Email == User.Identity.Name)
+                                {
+                                    status.IsRead = true;
+                                }
+
+                                _context.EmployeeNotificationStatuses.Add(status);
+                            }
+
+                            // Save changes for notification statuses
+                            await _context.SaveChangesAsync();
                             // Assuming you have a method to get the logo as byte array from your business settings
                             byte[] businessLogoBytes = setting.BusinessLogo; // Already a byte array from your settings
 
@@ -218,8 +303,8 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                                 </body>
                                 </html>";
 
-                                                // Plain-text version
-                                                var plainTextBody = $@"
+                                // Plain-text version
+                                var plainTextBody = $@"
                                 Welcome to {businessName}!
 
                                 Dear {employee.FirstName} {employee.LastName},
@@ -266,6 +351,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                     {
                         TempData["Error"] = "Error creating user: " + string.Join(", ", result.Errors.Select(e => e.Description));
                         await SetLayoutData();
+                        await EmployeeNotification();
                         return View(employee);
                     }
 
@@ -281,11 +367,13 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                 }
 
                 await SetLayoutData();
+                await EmployeeNotification();
                 return View(employee);
             }
 
             TempData["Error"] = "Please ensure all required fields are filled out correctly.";
             await SetLayoutData();
+            await EmployeeNotification();
             return View(employee);
         }
 
@@ -293,55 +381,57 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
 
         // GET: Employee Details
-       public async Task<IActionResult> Details(int? id)
-{
-    if (id == null)
-    {
-        TempData["Error"] = "Employee ID is not provided.";
-        await SetLayoutData();
-        return RedirectToAction(nameof(Index));
-    }
-
-    var employee = await _context.Employees.AsNoTracking().FirstOrDefaultAsync(m => m.EmployeeId == id);
-    if (employee == null)
-    {
-        TempData["Error"] = "Employee not found.";
-        return RedirectToAction(nameof(Index));
-    }
-
-    // Additional properties to store ModifiedBy employee's information
-    string modifiedByFirstName = "Unknown";
-    string modifiedByLastName = "User";
-
-    // Check if ModifiedBy is not null or empty
-    if (!string.IsNullOrEmpty(employee.ModifiedBy))
-    {
-        // Retrieve the user details based on the ModifiedBy email
-        var user = await _userManager.FindByEmailAsync(employee.ModifiedBy);
-
-        if (user != null)
+        public async Task<IActionResult> Details(int? id)
         {
-            // Fetch the employee details based on the email
-            var employeeDetails = await _context.Employees
-                .AsNoTracking()
-                .FirstOrDefaultAsync(e => e.Email == employee.ModifiedBy && !e.IsDeleted);
-
-            if (employeeDetails != null)
+            if (id == null)
             {
-                // Assign the FirstName and LastName for the ModifiedBy user
-                modifiedByFirstName = employeeDetails.FirstName;
-                modifiedByLastName = employeeDetails.LastName;
+                TempData["Error"] = "Employee ID is not provided.";
+                await SetLayoutData();
+                await EmployeeNotification();
+                return RedirectToAction(nameof(Index));
             }
+
+            var employee = await _context.Employees.AsNoTracking().FirstOrDefaultAsync(m => m.EmployeeId == id);
+            if (employee == null)
+            {
+                TempData["Error"] = "Employee not found.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Additional properties to store ModifiedBy employee's information
+            string modifiedByFirstName = "Unknown";
+            string modifiedByLastName = "User";
+
+            // Check if ModifiedBy is not null or empty
+            if (!string.IsNullOrEmpty(employee.ModifiedBy))
+            {
+                // Retrieve the user details based on the ModifiedBy email
+                var user = await _userManager.FindByEmailAsync(employee.ModifiedBy);
+
+                if (user != null)
+                {
+                    // Fetch the employee details based on the email
+                    var employeeDetails = await _context.Employees
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(e => e.Email == employee.ModifiedBy && !e.IsDeleted);
+
+                    if (employeeDetails != null)
+                    {
+                        // Assign the FirstName and LastName for the ModifiedBy user
+                        modifiedByFirstName = employeeDetails.FirstName;
+                        modifiedByLastName = employeeDetails.LastName;
+                    }
+                }
+            }
+
+            // Pass ModifiedBy info via ViewBag or a view model
+            ViewBag.ModifiedByFirstName = modifiedByFirstName;
+            ViewBag.ModifiedByLastName = modifiedByLastName;
+
+            await SetLayoutData();
+            await EmployeeNotification();
+            return View(employee);
         }
-    }
-
-    // Pass ModifiedBy info via ViewBag or a view model
-    ViewBag.ModifiedByFirstName = modifiedByFirstName;
-    ViewBag.ModifiedByLastName = modifiedByLastName;
-
-    await SetLayoutData();
-    return View(employee);
-}
 
 
 
@@ -358,6 +448,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
             {
                 TempData["Error"] = "Employee ID is not provided.";
                 await SetLayoutData();
+                await EmployeeNotification();
                 return RedirectToAction(nameof(Index));
             }
 
@@ -368,19 +459,21 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                 return RedirectToAction(nameof(Index));
             }
             await SetLayoutData();
+            await EmployeeNotification();
             return View(employee);
         }
 
         // POST: Employee/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-       
+
         public async Task<IActionResult> Edit(int id, Employee employee, IFormFile profilePhoto)
         {
             if (id != employee.EmployeeId)
             {
                 TempData["Error"] = "Employee ID mismatch.";
                 await SetLayoutData();
+                await EmployeeNotification();
                 return RedirectToAction(nameof(Index));
             }
 
@@ -398,6 +491,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                 {
                     TempData["Error"] = "Employee not found.";
                     await SetLayoutData();
+                    await EmployeeNotification();
                     return RedirectToAction(nameof(Index));
                 }
 
@@ -431,6 +525,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                     }
                 }
                 await SetLayoutData();
+                await EmployeeNotification();
                 _context.Update(existingEmployee);
                 await _context.SaveChangesAsync();
                 TempData["updated"] = "Employee updated successfully!";
@@ -456,13 +551,14 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
 
         // GET: Employee Delete
-       
+
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
             {
                 TempData["Error"] = "Employee ID is not provided.";
                 await SetLayoutData();
+                await EmployeeNotification();
                 return RedirectToAction(nameof(Index));
             }
 
@@ -472,9 +568,11 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
             {
                 TempData["Error"] = "Employee not found.";
                 await SetLayoutData();
+                await EmployeeNotification();
                 return RedirectToAction(nameof(Index));
             }
             await SetLayoutData();
+            await EmployeeNotification();
             return View(employee);
         }
 
@@ -493,11 +591,13 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
             try
             {
                 await SetLayoutData();
+                await EmployeeNotification();
                 employee.IsDeleted = true;
-                employee.ModifiedDate = DateTime.Now;              
-                employee.ModifiedBy = User.Identity.Name;          
+                employee.ModifiedDate = DateTime.Now;
+                employee.ModifiedBy = User.Identity.Name;
                 _context.Employees.Update(employee);
                 await SetLayoutData();
+                await EmployeeNotification();
                 await _context.SaveChangesAsync();
 
                 TempData["deleted"] = "Employee deleted successfully!";
@@ -632,5 +732,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         {
             return _context.Employees.Any(e => e.EmployeeId == id && !e.IsDeleted);
         }
+
+
     }
 }

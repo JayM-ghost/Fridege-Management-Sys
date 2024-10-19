@@ -35,6 +35,41 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex flex-sm-row-reverse">
                     <partial name="_LoginPartial.cshtml"></partial>
+                    @{
+                        // Cast ViewBag.Notifications to List<Notification>
+                        var notifications = ViewBag.Notifications as List<Ont3010_Project_YA2024.Models.Notification>;
+                    }
+
+                    <!-- Notification Bell -->
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle notification-bell" href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge bg-danger">@ViewBag.UnreadNotificationCount</span> <!-- Unread notifications count -->
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationDropdown">
+                            @if (notifications != null && notifications.Any()) // Access notifications from ViewBag
+                            {
+                                foreach (var notification in notifications) // Iterate over notifications
+                                {
+                                    <li>
+                                        <a class="dropdown-item"
+                                           style="color: @(notification.IsRead ? "gray" : "white");"
+                                           href="@Url.Action("MarkAsRead", new { id = notification.Id })">
+                                            @notification.Message by @notification.ActionBy <br />
+                                            <small style="color: gray;">@notification.Date.ToString("g")</small>
+                                        </a>
+                                    </li>
+                                }
+                            }
+                            else
+                            {
+                                <li>
+                                    <a class="dropdown-item" style="color: white;" href="#">No notifications available</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                    <!-- End Notification Bell -->
                 </div>
             </div>
         </nav>

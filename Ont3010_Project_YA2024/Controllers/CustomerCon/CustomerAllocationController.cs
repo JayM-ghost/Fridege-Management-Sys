@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 using Ont3010_Project_YA2024.Models.CustomerLiaison;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -22,8 +23,8 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerCon
             BusinessService businessService,
             ApplicationDbContext context,
             ILogger<CustomerAllocationController> logger,
-            UserManager<IdentityUser> userManager)
-            : base(businessService, context)
+            UserManager<IdentityUser> userManager, INotificationService notificationService)
+            : base(businessService, context, notificationService)
         {
             _logger = logger;
             _userManager = userManager;

@@ -4,6 +4,7 @@ using Newtonsoft.Json;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.CustomerLiaisonRepServices;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 using Ont3010_Project_YA2024.Models.CustomerLiaison;
 
 namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
@@ -14,8 +15,8 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
         private readonly PdfService _pdfService;
         private readonly ExcelService _excelService;
 
-        public CustomerLiaisonReportingController(BusinessService businessService, ApplicationDbContext context, PdfService pdfService, ExcelService excelService)
-            : base(businessService, context)
+        public CustomerLiaisonReportingController(BusinessService businessService, ApplicationDbContext context, PdfService pdfService, ExcelService excelService, INotificationService notificationService)
+            : base(businessService, context, notificationService)
         {
             _context = context;
             _pdfService = pdfService;
@@ -95,6 +96,7 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
             ViewBag.PieChartValues = pieChartData.Select(d => d.Count).ToArray();
 
             await SetLayoutData(); // Assuming this sets layout-related data
+            await EmployeeNotification();
             return View("Index");
         }
 

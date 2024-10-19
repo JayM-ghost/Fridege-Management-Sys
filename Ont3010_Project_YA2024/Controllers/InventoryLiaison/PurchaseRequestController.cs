@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 
 namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
@@ -13,8 +14,8 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
     {
         private readonly ApplicationDbContext _context;
 
-        public PurchaseRequestController(BusinessService businessService,ApplicationDbContext context)
-             : base(businessService, context)
+        public PurchaseRequestController(BusinessService businessService,ApplicationDbContext context, INotificationService notificationService)
+             : base(businessService, context, notificationService)
         {
             _context = context;
         }
@@ -23,6 +24,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         public async Task<IActionResult> Index(int page = 1)
         {
             await SetLayoutData();
+            await EmployeeNotification();
 
             // Define the page size
             int pageSize = 10;
@@ -53,6 +55,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                 return NotFound();
             }
             await SetLayoutData();
+            await EmployeeNotification();
             var purchaseRequest = await _context.PurchaseRequests
                 .Include(p => p.Fridge) // Include the Fridge navigation property
                 .FirstOrDefaultAsync(m => m.PurchaseRequestId == id);
@@ -103,6 +106,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             TempData["Error"] = "There was an error creating the purchase request. Please check the form and try again.";
             ViewData["FridgeId"] = new SelectList(_context.Fridges.Where(f => f.IsInStock), "FridgeId", "ModelType", purchaseRequest.FridgeId);
             await SetLayoutData();
+            await EmployeeNotification();
             return View(purchaseRequest);
         }
 

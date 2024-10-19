@@ -7,6 +7,7 @@ using Ont3010_Project_YA2024.Models.InventoryLiaison;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Models;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 
 namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 {
@@ -17,8 +18,8 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         private readonly ILogger<InventoryLiaisonController> _logger;
         private readonly UserManager<IdentityUser> _userManager;
 
-        public InventoryLiaisonController(BusinessService businessService ,ApplicationDbContext context, ILogger<InventoryLiaisonController> logger, UserManager<IdentityUser> userManager)
-             : base(businessService, context)
+        public InventoryLiaisonController(BusinessService businessService ,ApplicationDbContext context, ILogger<InventoryLiaisonController> logger, UserManager<IdentityUser> userManager, INotificationService notificationService)
+             : base(businessService, context, notificationService)
         {
             _logger = logger;
             _userManager = userManager;
@@ -28,6 +29,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         public async Task<IActionResult> Index()
         {
             await SetLayoutData();
+            await EmployeeNotification();
 
             // Get the UserID from the current user
             var userId = _userManager.GetUserId(User);
@@ -71,7 +73,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 
             };
 
-            ViewBag.ShowPendingAllocationsAlert = pendingAllocations > 0;
+          
 
             return View(dashboardViewModel);
         }

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 
 namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
@@ -13,8 +14,8 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
     {
         private readonly ApplicationDbContext _context;
 
-        public ProcessAllocationController(BusinessService businessService,ApplicationDbContext context)
-             : base(businessService, context)
+        public ProcessAllocationController(BusinessService businessService,ApplicationDbContext context, INotificationService notificationService)
+             : base(businessService, context, notificationService)
         {
             _context = context;
         }
@@ -26,6 +27,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         public async Task<IActionResult> Index(string searchString, string sortOrder, string sortDirection, int page = 1)
         {
             await SetLayoutData();
+            await EmployeeNotification();
 
             // Set default sorting values
             sortDirection = string.IsNullOrEmpty(sortDirection) ? "asc" : sortDirection;
@@ -53,7 +55,8 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             {
                 ProcessAllocationId = fa.FridgeAllocationId,
                 FridgeAllocationId = fa.FridgeAllocationId,
-                CustomerName = fa.Customer.LastName,
+                CustomerName = fa.Customer.FirstName,
+                CustomerLast = fa.Customer.LastName,
                 CustomerId = fa.Customer.CustomerId,
                 SerialNumber = fa.Fridge.SerialNumber,
                 FridgeId = fa.FridgeId,
@@ -146,6 +149,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             };
 
             await SetLayoutData();
+            await EmployeeNotification();
             return View(model);
         }
 
@@ -192,7 +196,8 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             {
                 FridgeAllocationId = processAllocation.FridgeAllocationId,
                 CustomerId = existingAllocation.CustomerId, // Ensure this is set
-                CustomerName = existingAllocation.Customer?.LastName ?? "Unknown",
+                CustomerName = existingAllocation.Customer?.FirstName ?? "Unknown",
+                CustomerLast = existingAllocation.Customer?.LastName ?? "Unknown",
                 FridgeId = existingAllocation.FridgeId,
                 SerialNumber = existingAllocation.SerialNumber,
                 AllocationDate = existingAllocation.AllocationDate,
@@ -210,6 +215,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             _context.FridgeAllocations.Update(existingAllocation);
 
             await SetLayoutData();
+            await EmployeeNotification();
             await _context.SaveChangesAsync();
 
             TempData["processed"] = "Fridge Allocation processed successfully!";
@@ -235,6 +241,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                 return NotFound();
             }
             await SetLayoutData();
+            await EmployeeNotification();
             return View(processAllocation);
         }
 

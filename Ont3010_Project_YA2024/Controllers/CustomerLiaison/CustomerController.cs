@@ -1,12 +1,17 @@
 ﻿using Microsoft.AspNet.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
+using Ont3010_Project_YA2024.Models;
 using Ont3010_Project_YA2024.Models.admin;
 using Ont3010_Project_YA2024.Models.CustomerLiaison;
+using System.Net.Mail;
+using System.Net.Mime;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -18,12 +23,15 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
     {
         private readonly ApplicationDbContext _context;
         private readonly Microsoft.AspNetCore.Identity.UserManager<IdentityUser> _userManager;
+        private readonly IEmailSender _emailSender;
 
-        public CustomerController(BusinessService businessService, ApplicationDbContext context, Microsoft.AspNetCore.Identity.UserManager<IdentityUser> userManager)
-             : base(businessService, context)
+        public CustomerController(BusinessService businessService, ApplicationDbContext context, Microsoft.AspNetCore.Identity.UserManager<IdentityUser> userManager,
+            IEmailSender emailSender, INotificationService notificationService)
+             : base(businessService, context, notificationService)
         {
             _context = context;
             _userManager = userManager;
+            _emailSender = emailSender;
         }
 
         private void SetLayoutBasedOnRole()
@@ -46,6 +54,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         {
             SetLayoutBasedOnRole();
             await SetLayoutData();
+            await EmployeeNotification();
 
             // Set default values if null or empty
             sortDirection = string.IsNullOrEmpty(sortDirection) ? "asc" : sortDirection;
@@ -122,22 +131,26 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
         {
             SetLayoutBasedOnRole();
             await SetLayoutData(); // Ensure layout data is set before rendering the view
+            await EmployeeNotification();
             return View();
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Customer customer, IFormFile profilePhoto)
-        { 
+        {
             if (ModelState.IsValid)
             {
+                // Set layout and render view in case of validation errors
                 SetLayoutBasedOnRole();
-                await SetLayoutData(); // Ensure layout data is set before rendering the view with validation errors
+                await SetLayoutData();
+                await EmployeeNotification();
                 return View(customer);
             }
 
             try
             {
+                // Handle profile photo upload
                 if (profilePhoto != null && profilePhoto.Length > 0)
                 {
                     using (var memoryStream = new MemoryStream())
@@ -146,6 +159,8 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                         customer.ProfilePhoto = memoryStream.ToArray();
                     }
                 }
+
+                // Check if email already exists
                 if (EmailExists(customer.EmailAddress))
                 {
                     TempData["Error"] = "A customer with this email already exists.";
@@ -154,38 +169,80 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                     return View(customer);
                 }
 
+                // Generate a random password
                 var generatedPassword = GenerateRandomPassword();
+                var setting = await _businessService.GetSettingAsync();
+                var businessName = setting?.BusinessName ?? "Default Company Name";
 
                 // Create new customer object
                 var newCustomer = new Customer
                 {
                     FirstName = customer.FirstName,
                     LastName = customer.LastName,
-                    Title = customer.Title, // Include title if necessary
+                    Title = customer.Title,
                     EmailAddress = customer.EmailAddress,
                     PhoneNumber = customer.PhoneNumber,
-                    BusinessRole = customer.BusinessRole ?? "Unknown Role", // Optional fallback
+                    BusinessRole = customer.BusinessRole ?? "Unknown Role", // Fallback for optional fields
                     BusinessName = customer.BusinessName,
                     BusinessEmailAddress = customer.BusinessEmailAddress,
                     BusinessPhoneNumber = customer.BusinessPhoneNumber,
-                    BusinessType = customer.BusinessType ?? "Unknown", // Handle optional fields with defaults
+                    BusinessType = customer.BusinessType ?? "Unknown",
                     Industry = customer.Industry ?? "Unspecified",
                     StreetAddress = customer.StreetAddress,
                     City = customer.City,
                     PostalCode = customer.PostalCode,
                     Province = customer.Province,
                     Country = customer.Country,
-                    Password = generatedPassword, // Hash the password for security
+                    Password = generatedPassword,
                     CreatedDate = DateTime.Now,
-                    CreatedBy = User.Identity?.Name ?? "System", // Fallback to "System" if no user is logged in
+                    CreatedBy = User.Identity?.Name ?? "System",
                     IsDeleted = false
                 };
 
-                // Add the customer to the database
+                // Retrieve Employee ID based on email
+                int? employeeId = null; // Initialize to null
+                if (!string.IsNullOrEmpty(customer.CreatedBy))
+                {
+                    string normalizedEmail = customer.CreatedBy.Trim().ToLower();
+                    var user = await _userManager.FindByEmailAsync(normalizedEmail);
+
+                    if (user != null)
+                    {
+                        // Fetch the Employee ID
+                        var employee = await _context.Employees
+                            .AsNoTracking()
+                            .FirstOrDefaultAsync(e => e.Email == normalizedEmail && !e.IsDeleted);
+
+                        if (employee != null)
+                        {
+                            employeeId = employee.EmployeeId; // Get the Employee ID
+                        }
+                    }
+                }
+
+                // Add customer to the database
                 _context.Customers.Add(newCustomer);
                 await _context.SaveChangesAsync();
 
-                // Assign the customer to the "Customer" role using UserManager
+                // Create the notification with Employee ID
+                if (employeeId.HasValue)
+                {
+                    var notification = new Notification
+                    {
+                        Message = $"New customer added: {newCustomer.FirstName} {newCustomer.LastName}",
+                        ActionBy = User.Identity?.Name ?? "System",
+                        EmployeeId = employeeId.Value, // Set the retrieved Employee ID
+                        CustomerId = newCustomer.CustomerId, // Assuming you have a way to set this
+                        Date = DateTime.Now,
+                        IsRead = false
+                    };
+
+                    // Add the notification to the context and save
+                    _context.Notifications.Add(notification);
+                    await _context.SaveChangesAsync();
+                }
+
+                // Assign user in Identity system
                 var identityUser = new IdentityUser
                 {
                     UserName = customer.EmailAddress,
@@ -196,15 +253,73 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                 var createUserResult = await _userManager.CreateAsync(identityUser, generatedPassword);
                 if (createUserResult.Succeeded)
                 {
-                    // Confirm the user's email automatically to avoid the "account is not active" issue
+                    // Confirm the user's email
                     var emailConfirmationToken = await _userManager.GenerateEmailConfirmationTokenAsync(identityUser);
                     await _userManager.ConfirmEmailAsync(identityUser, emailConfirmationToken);
 
-                    // Assign the "Customer" role to the new user
+                    // Assign "Customer" role
                     var addRoleResult = await _userManager.AddToRoleAsync(identityUser, "Customer");
-
                     if (addRoleResult.Succeeded)
                     {
+                        // Sending the welcome email
+                        byte[] businessLogoBytes = setting.BusinessLogo;
+
+                        using (var memoryStream = new MemoryStream(businessLogoBytes))
+                        {
+                            var imageResource = new LinkedResource(memoryStream, MediaTypeNames.Image.Jpeg)
+                            {
+                                ContentId = "business_logo",
+                                TransferEncoding = TransferEncoding.Base64
+                            };
+
+                            var message = new MailMessage();
+                            message.From = new MailAddress(setting.ContactEmail, businessName);
+                            message.To.Add(customer.EmailAddress);
+                            message.Subject = $"Welcome to {businessName}";
+
+                            var htmlBody = $@"
+                        <html>
+                        <body style='font-family: Arial, sans-serif; text-align: center;'>
+                            <div style='border: 1px solid #ddd; padding: 20px; border-radius: 5px;'>
+                                <h2 style='color: #4CAF50;'>Welcome to {businessName}!</h2>
+                                <p>Dear {customer.FirstName} {customer.LastName},</p>
+                                <p>Your account has been created successfully.</p>
+                                <p><strong>Your Temporary Password:</strong> <span style='color: #FF5733;'>{generatedPassword}</span></p>
+                                <p>Please change your password after logging in for security.</p>
+                                <hr>
+                                <p>Best Regards,<br/>{businessName} Team</p>
+                            </div>
+                            <img src='cid:business_logo' alt='Business Logo' style='width: 100px; height: auto;' />
+                        </body>
+                        </html>";
+
+                            var plainTextBody = $@"
+                        Welcome to {businessName}!
+
+                        Dear {customer.FirstName} {customer.LastName},
+
+                        Your account has been created successfully.
+                        Your Temporary Password: {generatedPassword}
+
+                        Please change your password after logging in for security.
+
+                        Best Regards,
+                        {businessName} Team";
+
+                            var htmlView = AlternateView.CreateAlternateViewFromString(htmlBody, null, MediaTypeNames.Text.Html);
+                            htmlView.LinkedResources.Add(imageResource);
+                            message.AlternateViews.Add(htmlView);
+
+                            var plainTextView = AlternateView.CreateAlternateViewFromString(plainTextBody, null, MediaTypeNames.Text.Plain);
+                            message.AlternateViews.Add(plainTextView);
+
+                            message.Headers.Add("X-Priority", "1 (Highest)");
+                            message.Headers.Add("X-Mailer", "MyBusinessMailer");
+                            message.Headers.Add("X-Sender", setting.ContactEmail);
+
+                            await _emailSender.SendEmailAsync(customer.EmailAddress, message.Subject, htmlBody);
+                        }
+
                         TempData["created"] = "Customer created and role assigned successfully!";
                         return RedirectToAction(nameof(Index));
                     }
@@ -231,10 +346,13 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                 TempData["Error"] = $"An unexpected error occurred while creating the customer: {ex.Message}";
             }
 
+            // Return view with errors if there are issues during the process
             SetLayoutBasedOnRole();
-            await SetLayoutData(); // Ensure layout data is set before rendering the view with errors
+            await EmployeeNotification();
+            await SetLayoutData();
             return View(customer);
         }
+
 
 
 
@@ -325,6 +443,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
             SetLayoutBasedOnRole();
             await SetLayoutData(); // Ensure layout data is set before rendering the view
+            await EmployeeNotification();
             return View(customer);
         }
 
@@ -344,7 +463,8 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                 return NotFound("Customer not found.");
             }
 
-            SetLayoutBasedOnRole();
+            SetLayoutBasedOnRole(); 
+            await EmployeeNotification();
             await SetLayoutData(); // Ensure layout data is set before rendering the view
             return View(customer);
         }
@@ -373,6 +493,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
                 {
                     TempData["Error"] = "A customer with this email already exists.";
                     SetLayoutBasedOnRole();
+                    await EmployeeNotification();
                     await SetLayoutData();
                     return View(customer); // Return the view with validation errors
                 }
@@ -440,6 +561,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
 
             // If we got this far, something failed; redisplay form
             SetLayoutBasedOnRole();
+            await EmployeeNotification();
             await SetLayoutData(); // Ensure layout data is set before rendering the view with validation errors
             return View(customer);
         }
@@ -460,6 +582,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
             }
 
             SetLayoutBasedOnRole();
+            await EmployeeNotification();
             await SetLayoutData(); // Ensure layout data is set before rendering the view
             return View(customer);
         }
@@ -487,6 +610,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
             }
 
             SetLayoutBasedOnRole();
+            await EmployeeNotification();
             await SetLayoutData(); // Ensure layout data is set before rendering the view with errors
             return View(customer);
         }
@@ -516,6 +640,7 @@ namespace Ont3010_Project_YA2024.Controllers.Admin
             }
 
             SetLayoutBasedOnRole();
+            await EmployeeNotification();
             await SetLayoutData(); // Ensure layout data is set before rendering the view with errors
             return View(customer);
         }

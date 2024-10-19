@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Controllers.Admin;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 
 namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
 {
@@ -15,8 +16,9 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
         private readonly ILogger<CustomerLiaisonController> _logger;
         private readonly UserManager<IdentityUser> _userManager;
 
-        public CustomerLiaisonController(BusinessService businessService, ApplicationDbContext context, ILogger<CustomerLiaisonController> logger, UserManager<IdentityUser> userManager)
-             : base(businessService, context)
+        public CustomerLiaisonController(BusinessService businessService, ApplicationDbContext context,
+            ILogger<CustomerLiaisonController> logger, UserManager<IdentityUser> userManager, INotificationService notificationService)
+             : base(businessService, context, notificationService)
         {
             _logger = logger;
             _userManager = userManager;
@@ -26,6 +28,7 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerLiaison
         public async Task<IActionResult> Index()
         {
             await SetLayoutData();
+            await EmployeeNotification();
 
             // Get the UserID from the current user
             var userId = _userManager.GetUserId(User);

@@ -8,7 +8,9 @@ using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Models.admin;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
+using Ont3010_Project_YA2024.Data.Notifications;
 using System.Text;
+using Ont3010_Project_YA2024.Models;
 
 namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 {
@@ -17,16 +19,21 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
     {
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _hostEnvironment;
+        private readonly INotificationService _notificationService;
         private readonly Microsoft.AspNetCore.Identity.UserManager<IdentityUser> _userManager;
-     
-        public FridgeController(BusinessService businessService, ApplicationDbContext context, Microsoft.AspNetCore.Identity.UserManager<IdentityUser> userManager,IWebHostEnvironment hostEnvironment)
-             : base(businessService, context)
+
+        public FridgeController(BusinessService businessService, ApplicationDbContext context, Microsoft.AspNetCore.Identity.UserManager<IdentityUser> userManager
+            , IWebHostEnvironment hostEnvironment, INotificationService notificationService)
+             : base(businessService, context, notificationService)
         {
             _context = context;
             _hostEnvironment = hostEnvironment;
             _userManager = userManager;
-          
+            _notificationService = notificationService;
+
         }
+
+       
 
         private void SetLayoutBasedOnRole()
         {
@@ -63,7 +70,10 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         public async Task<IActionResult> Index(string searchString, string sortOrder, string sortDirection, int? fridgeId, string serialNumber, int page = 1)
         {
             await SetLayoutData();
+            await EmployeeNotification();
             SetLayoutBasedOnRole();
+
+           
 
             // Set default sorting values
             sortDirection = string.IsNullOrEmpty(sortDirection) ? "asc" : sortDirection;
@@ -76,7 +86,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 
             // Retrieve all fridges
             var fridgesQuery = _context.Fridges
-                .Where(f => f.IsInStock == true && f.IsScrapped == false && f.IsDeleted == false )
+                .Where(f => f.IsInStock == true && f.IsScrapped == false && f.IsDeleted == false)
                 .AsQueryable();
 
             // Search functionality
@@ -125,8 +135,11 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         // GET: Fridge/Create
         public async Task<IActionResult> Create()
         {
+          
+
             SetLayoutBasedOnRole();
             await SetLayoutData();
+            await EmployeeNotification();
             return View();
         }
 
@@ -139,6 +152,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             {
                 ModelState.AddModelError("file", "Document is required.");
                 SetLayoutBasedOnRole();
+                await EmployeeNotification();
                 await SetLayoutData();
                 return View(fridge);
             }
@@ -151,40 +165,33 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                 ModelState.AddModelError("file", "Only Word, Excel, PDF, and PowerPoint files are allowed.");
                 SetLayoutBasedOnRole();
                 await SetLayoutData();
+                await EmployeeNotification();
                 return View(fridge);
             }
 
-            var exists = await _context.Fridges
-               .AnyAsync(f => f.SerialNumber == fridge.SerialNumber);
+            // Check if fridge with same serial number exists
+            var exists = await _context.Fridges.AnyAsync(f => f.SerialNumber == fridge.SerialNumber);
             if (exists)
             {
                 ModelState.AddModelError("SerialNumber", "A fridge with this serial number already exists.");
                 SetLayoutBasedOnRole();
                 await SetLayoutData();
+                await EmployeeNotification();
                 return View(fridge);
             }
+
+            // Date validation
             if (fridge.WarrantyStartDate < DateTime.Now)
             {
                 ModelState.AddModelError("WarrantyStartDate", "Warranty start date cannot be in the past.");
             }
-
             if (fridge.WarrantyEndDate < DateTime.Now)
             {
                 ModelState.AddModelError("WarrantyEndDate", "Warranty end date cannot be in the past.");
             }
-
             if (fridge.WarrantyEndDate < fridge.WarrantyStartDate)
             {
                 ModelState.AddModelError("WarrantyEndDate", "Warranty end date cannot be before the start date.");
-            }
-
-            var exist= await _context.Fridges.AnyAsync(f => f.ModelType == fridge.ModelType && f.SerialNumber == fridge.SerialNumber);
-            if (exist)
-            {
-                TempData["Error"] = "Fridge with this model and serial number already exists.";
-                SetLayoutBasedOnRole();
-                await SetLayoutData();
-                return View(fridge);
             }
 
             // Process the document file
@@ -195,7 +202,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                 fridge.DeliveryDocumentationFileName = file.FileName;
             }
 
-            // Process the fridge image if provided
+            // Process fridge image if provided
             if (fridgeImage != null && fridgeImage.Length > 0)
             {
                 if (IsValidImage(fridgeImage))
@@ -212,6 +219,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
                     ModelState.AddModelError("fridgeImage", "Only valid image files are allowed.");
                     SetLayoutBasedOnRole();
                     await SetLayoutData();
+                    await EmployeeNotification();
                     return View(fridge);
                 }
             }
@@ -223,37 +231,63 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             {
                 _context.Add(fridge);
                 await _context.SaveChangesAsync();
+
+                // Create Notification
+                var actionByEmployee = await _context.Employees
+                    .FirstOrDefaultAsync(e => e.Email == User.Identity.Name);
+
+                var actionBy = actionByEmployee != null
+                    ? $"{actionByEmployee.FirstName} {actionByEmployee.LastName}"
+                    : User.Identity.Name; // Fallback to email if name is not found
+
+                var notification = new Notification
+                {
+                    Message = $"Fridge with serial number {fridge.SerialNumber} was created.",
+                    ActionBy = actionBy,
+                    Date = DateTime.Now
+                };
+
+                await _context.Notifications.AddAsync(notification);
+                await _context.SaveChangesAsync();
+
+                // Fetch all administrators
+                var administrators = await _context.Employees
+                    .Where(e => e.Role == "Administrator")
+                    .ToListAsync();
+
+                // Create EmployeeNotificationStatus for all administrators
+                foreach (var admin in administrators)
+                {
+                    var status = new EmployeeNotificationStatus
+                    {
+                        EmployeeId = admin.EmployeeId,
+                        NotificationId = notification.Id,
+                        IsRead = false // Set IsRead to false by default for all admins
+                    };
+
+                    // Mark as read if the admin is the one who created the fridge
+                    if (admin.Email == User.Identity.Name)
+                    {
+                        status.IsRead = true;
+                    }
+
+                    _context.EmployeeNotificationStatuses.Add(status);
+                }
+
+                // Save changes for notification statuses
+                await _context.SaveChangesAsync();
+
+                // Redirect to Index with success message
                 TempData["created"] = "Fridge created successfully!";
                 return RedirectToAction(nameof(Index));
             }
 
             SetLayoutBasedOnRole();
+            await EmployeeNotification();
             await SetLayoutData();
             return View(fridge);
         }
 
-
-        public async Task<IActionResult> Edit(int id, string serialNumber)
-        {
-            if (id <= 0 || string.IsNullOrEmpty(serialNumber))
-            {
-                return NotFound();
-            }
-
-            var fridge = await _context.Fridges
-                .FirstOrDefaultAsync(m => m.FridgeId == id && m.SerialNumber == serialNumber);
-
-            if (fridge == null)
-            {
-                return NotFound();
-            }
-
-            // Assuming you have methods to set layout data
-            SetLayoutBasedOnRole();
-            await SetLayoutData();
-
-            return View(fridge);
-        }
 
         // POST: Fridge/Edit/5
         [HttpPost]
@@ -361,6 +395,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             }
 
             SetLayoutBasedOnRole();
+            await EmployeeNotification();
             await SetLayoutData();
             return View(fridge);
         }
@@ -375,6 +410,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             {
                 TempData["Error"] = "Fridge ID or Serial Number is not provided.";
                 await SetLayoutData();
+                await EmployeeNotification();
                 return RedirectToAction(nameof(Index));
             }
 
@@ -476,6 +512,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             ViewBag.AllocationDate = allocationDate; // Pass the AllocationDate to the view
 
             SetLayoutBasedOnRole();
+            await EmployeeNotification();
             await SetLayoutData();
             return View(fridge);
         }
@@ -501,6 +538,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             }
 
             SetLayoutBasedOnRole();
+            await EmployeeNotification();
             await SetLayoutData();
             return View(fridge);
         }
@@ -531,6 +569,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             }
 
             SetLayoutBasedOnRole();
+            await EmployeeNotification();
             await SetLayoutData();
             return RedirectToAction(nameof(Index));
         }
@@ -557,6 +596,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             }
 
             SetLayoutBasedOnRole();
+            await EmployeeNotification();
             await SetLayoutData();
             return RedirectToAction(nameof(Index));
         }
@@ -600,6 +640,17 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 
             return NotFound();
         }
+
+
+        //// Example implementation of a method to find a notification
+        //public async Task<IActionResult> MarkNotificationAsRead(int id)
+        //{
+        //    await _notificationService.MarkAsReadAsync(id);
+        //    return RedirectToAction("Index", "Notifications"); // Redirect to the notification listing or relevant page
+        //}
+
+
+
 
     }
 }

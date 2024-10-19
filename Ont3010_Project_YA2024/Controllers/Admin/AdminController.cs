@@ -6,6 +6,7 @@ using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 using Ont3010_Project_YA2024.Models;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 
 [Authorize(Roles = "Administrator")]
 public class AdminController : BaseController
@@ -13,8 +14,8 @@ public class AdminController : BaseController
     private readonly ILogger<AdminController> _logger;
     private readonly UserManager<IdentityUser> _userManager;
 
-    public AdminController(BusinessService businessService, ApplicationDbContext context, ILogger<AdminController> logger, UserManager<IdentityUser> userManager)
-        : base(businessService, context) // Ensure these parameters match the BaseController constructor
+    public AdminController(BusinessService businessService, ApplicationDbContext context, ILogger<AdminController> logger, UserManager<IdentityUser> userManager, INotificationService notificationService)
+        : base(businessService, context, notificationService) // Ensure these parameters match the BaseController constructor
     {
         _logger = logger;
         _userManager = userManager;
@@ -23,7 +24,7 @@ public class AdminController : BaseController
     public async Task<IActionResult> Index()
     {
         await SetLayoutData(); // Use the shared method from BaseController
-
+       await EmployeeNotification();
         // Get the UserID from the current user
         var userId = _userManager.GetUserId(User);
 
@@ -53,7 +54,7 @@ public class AdminController : BaseController
         var totalPurchaseRequests = await _context.PurchaseRequests.CountAsync();
         var approvedRequests = await _context.PurchaseRequests.CountAsync(r => r.Status == RequestStatus.Approved);
         var pendingRequests = await _context.PurchaseRequests.CountAsync(r => r.Status == RequestStatus.Pending);
-        var processedAllocations = await _context.FridgeAllocations.CountAsync(a => a.IsProcessed);
+        var totalProcessed = await _context.ProcessAllocations.CountAsync(); // Count of processed requests
         var pendingAllocations = await _context.FridgeAllocations.CountAsync(a => !a.IsProcessed);
         var totalEmployees = await _context.Employees.CountAsync(); // New line for total employees
 
@@ -68,7 +69,14 @@ public class AdminController : BaseController
             TotalPurchaseRequests = totalPurchaseRequests,
             ApprovedRequests = approvedRequests,
             PendingRequests = pendingRequests,
-            ProcessedAllocations = processedAllocations,
+            Metrics = new List<int>
+            {
+                totalCustomers,
+                totalFridges,
+                fridgesInStock,
+                pendingAllocations
+            },
+           
             PendingAllocations = pendingAllocations,
             TotalEmployees = totalEmployees, // Set the total employees property
             LastUpdated = DateTime.Now,
@@ -84,11 +92,11 @@ public class AdminController : BaseController
                 .ToListAsync()
         };
 
-       
-       
+        ViewData["TotalProcessedAllocations"] = totalProcessed > 0 ? totalProcessed : 0;
+
 
         // Add notifications to ViewBag for displaying in the view
-       
+
         ViewBag.ShowPendingAllocationsAlert = pendingAllocations > 0;
 
         _logger.LogInformation("Dashboard data retrieved for admin");

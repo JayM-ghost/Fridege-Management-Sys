@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 using Ont3010_Project_YA2024.Models.admin;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 
@@ -15,8 +16,8 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 
         private readonly ApplicationDbContext _context;
 
-        public ScrappedFridgeController(BusinessService businessService, ApplicationDbContext context)
-             : base(businessService, context)
+        public ScrappedFridgeController(BusinessService businessService, ApplicationDbContext context,INotificationService notificationService)
+             : base(businessService, context, notificationService)
         {
             _context = context;
         }
@@ -42,6 +43,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         {
             SetLayoutBasedOnRole();
             await SetLayoutData();
+            await EmployeeNotification();
 
             // Set default sorting values
             sortDirection = string.IsNullOrEmpty(sortDirection) ? "asc" : sortDirection;
@@ -126,6 +128,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             // Set any necessary layout data
             SetLayoutBasedOnRole();
             await SetLayoutData();
+            await EmployeeNotification();
 
             // Prepare the scrapped fridge entry
             var scrappedFridge = new ScrappedFridge
@@ -199,6 +202,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             // If we reach here, something went wrong, so we need to repopulate the view data
             SetLayoutBasedOnRole();
             await SetLayoutData();
+            await EmployeeNotification();
             return View(scrappedFridge);
         }
 

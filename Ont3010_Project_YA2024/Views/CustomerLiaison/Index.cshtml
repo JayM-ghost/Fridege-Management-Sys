@@ -6,9 +6,15 @@
     <!-- Welcome Message -->
     <div class="card shadow-lg p-4 mb-5 bg-white rounded">
         <div class="container-fluid my-4">
-            <!-- Header -->
+            <div class="card shadow-lg p-4 mb-5 bg-white rounded">
+                <div class="text-center mb-4">
+                    <h1 class="display-4">Customer Liaison Dashboard</h1>
+                    <p class="lead">Welcome, @ViewData["FirstName"] @ViewData["LastName"]!</p>
+                </div>
+            </div>
+                  
             <header class="d-flex justify-content-between align-items-center mb-4">
-                <h1 class="display-4">Customer Liaison Dashboard</h1>
+               
                 <div>
                     <button class="btn btn-primary" onclick="location.href='@Url.Action("Create", "FridgeAllocation")'">Add New Allocation</button>
                 </div>
@@ -58,11 +64,11 @@
                     </div>
                 </div>
 
-                <!-- Processed Requests -->
+                <!-- Processed Allocations -->
                 <div class="col-lg-3 col-md-6 mb-4">
                     <div class="card bg-light border-info shadow-sm">
                         <div class="card-body text-center">
-                            <h4 class="card-title">Processed Requests</h4>
+                            <h4 class="card-title">Processed Allocations</h4>
                             <h2 class="card-text text-info">@ViewData["TotalProcessedAllocations"]</h2>
                             <i class="fas fa-check-circle fa-3x text-info"></i>
                         </div>
@@ -72,7 +78,6 @@
                     </div>
                 </div>
             </section>
-
 
             <!-- Recent Allocations Table -->
             <section class="mb-4">
@@ -85,7 +90,6 @@
                                 <th>Fridge Model</th>
                                 <th>Condition</th>
                                 <th>Allocation Date</th>
-                                <th>Quantity</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -95,7 +99,7 @@
                                 @foreach (var allocation in fridgeAllocations)
                                 {
                                     <tr>
-                                        <td>@allocation.Customer?.BusinessName</td>
+                                        <td>@allocation.Customer?.LastName</td>
                                         <td>@allocation.Fridge?.ModelType</td>
                                         <td>@allocation.Fridge?.Condition</td>
                                         <td>@allocation.AllocationDate.ToShortDateString()</td>
@@ -123,31 +127,6 @@
                 </div>
             </section>
 
-            <!-- Recent Activities -->
-            <section class="mb-4">
-                <h2 class="mb-4">Recent Activities</h2>
-                <div class="list-group">
-                    @if (ViewData["RecentActivities"] is List<Ont3010_Project_YA2024.Models.InventoryLiaison.ProcessAllocation> recentActivities)
-                    {
-                        @foreach (var activity in recentActivities)
-                        {
-                            <a href="#" class="list-group-item list-group-item-action flex-column align-items-start">
-                                <div class="d-flex w-100 justify-content-between">
-                                    <h5 class="mb-1">Activity @activity.ProcessAllocationId</h5>
-                                    <small>@activity.LastModifiedDate.ToString()</small>
-                                </div>
-                                <p class="mb-1">Note: @activity.ApprovalNote</p>
-                                <small>Status: <span class="badge bg-primary">Processed</span></small>
-                            </a>
-                        }
-                    }
-                    else
-                    {
-                        <div class="list-group-item text-center">No recent activities available.</div>
-                    }
-                </div>
-            </section>
-
             <!-- Fridge Allocation Trends -->
             <section>
                 <h2 class="mb-4">Fridge Allocation Trends</h2>
@@ -156,16 +135,13 @@
                         <canvas id="allocationTrendsChart" style="width: 40px; height: 200px;"></canvas> <!-- Adjust the size as needed -->
                     </div>
                 </div>
-
-
             </section>
         </div>
     </div>
 </div>
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");
+}
     <!-- Chart.js Script -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
@@ -176,7 +152,7 @@
                 labels: ['Allocated', 'Pending', 'In Stock'],
                 datasets: [{
                     label: 'Fridge Allocation Overview',
-                    data: [@ViewData["TotalAllocated"], @ViewData["TotalPending"], @ViewData["TotalInStock"]],
+                    data: [@ViewData["TotalAllocated"], @ViewData["PendingAllocations"], @ViewData["TotalFridges"]],
                     backgroundColor: ['rgba(54, 162, 235, 0.5)', 'rgba(255, 159, 64, 0.5)', 'rgba(75, 192, 192, 0.5)'],
                     borderColor: ['rgba(54, 162, 235, 1)', 'rgba(255, 159, 64, 1)', 'rgba(75, 192, 192, 1)'],
                     borderWidth: 1
@@ -219,4 +195,11 @@
             }, 3000);
         });
     </script>
+
+    <style>
+        .welcome-card {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+    </style>
 }

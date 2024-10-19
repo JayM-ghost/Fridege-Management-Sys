@@ -224,6 +224,37 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Ont3010_Project_YA2024.Data.Notifications.EmployeeNotificationStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("NotificationId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("NotificationId");
+
+                    b.ToTable("EmployeeNotificationStatuses");
+                });
+
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.CustomerLiaison.Customer", b =>
                 {
                     b.Property<int>("CustomerId")
@@ -695,6 +726,39 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.ToTable("ScrappedFridges");
                 });
 
+            modelBuilder.Entity("Ont3010_Project_YA2024.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActionBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Notifications");
+                });
+
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.admin.Business", b =>
                 {
                     b.Property<int>("BusinessId")
@@ -935,6 +999,29 @@ namespace Ont3010_Project_YA2024.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Ont3010_Project_YA2024.Data.Notifications.EmployeeNotificationStatus", b =>
+                {
+                    b.HasOne("Ont3010_Project_YA2024.Models.CustomerLiaison.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId");
+
+                    b.HasOne("Ont3010_Project_YA2024.Models.admin.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId");
+
+                    b.HasOne("Ont3010_Project_YA2024.Models.Notification", "Notification")
+                        .WithMany("EmployeeNotificationStatuses")
+                        .HasForeignKey("NotificationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("Notification");
+                });
+
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.CustomerLiaison.FridgeAllocation", b =>
                 {
                     b.HasOne("Ont3010_Project_YA2024.Models.CustomerLiaison.Customer", "Customer")
@@ -1073,6 +1160,11 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Navigation("PurchaseRequests");
 
                     b.Navigation("ScrappedFridges");
+                });
+
+            modelBuilder.Entity("Ont3010_Project_YA2024.Models.Notification", b =>
+                {
+                    b.Navigation("EmployeeNotificationStatuses");
                 });
 
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.admin.Business", b =>

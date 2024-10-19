@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Ont3010_Project_YA2024.Data.CustomerLiaisonRepServices;
 using Ont3010_Project_YA2024.Data.InventoryLiaisonRepServices;
 using Ont3010_Project_YA2024.Data.Helpers;
+using Ont3010_Project_YA2024.Data.Notifications;
 using OfficeOpenXml;
 
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -52,6 +53,7 @@ builder.Services.AddScoped<PdfService>();
 ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
 builder.Services.AddScoped<GenerateFridgeReportPdf>();
 builder.Services.AddScoped<GenerateFridgeReportExcel>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddTransient<ExcelService>();
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddControllersWithViews();

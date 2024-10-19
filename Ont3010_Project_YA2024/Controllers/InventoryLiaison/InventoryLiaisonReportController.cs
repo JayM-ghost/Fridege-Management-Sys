@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Data.InventoryLiaisonRepServices;
+using Ont3010_Project_YA2024.Data.Notifications;
 
 namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
 {
@@ -16,8 +17,9 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
         private readonly GenerateFridgeReportExcel _excelReportService;
         private readonly ApplicationDbContext _context;
 
-        public InventoryLiaisonReportController(BusinessService businessService, ApplicationDbContext context, GenerateFridgeReportPdf pdfReportService, GenerateFridgeReportExcel excelReportService)
-             : base(businessService, context)
+        public InventoryLiaisonReportController(BusinessService businessService, ApplicationDbContext context, GenerateFridgeReportPdf pdfReportService,
+            GenerateFridgeReportExcel excelReportService,INotificationService notificationService)
+             : base(businessService, context, notificationService)
         {
             _pdfReportService = pdfReportService;
 
@@ -99,6 +101,7 @@ namespace Ont3010_Project_YA2024.Controllers.InventoryLiaison
             ViewBag.PieChartLabels = pieChartData.Select(d => d.Type).ToArray();
             ViewBag.PieChartValues = pieChartData.Select(d => d.Count).ToArray();
             await SetLayoutData(); // Assuming this sets layout-related data
+            await EmployeeNotification();
             return View("Index");
         }
 

@@ -6,6 +6,7 @@ using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Models.CustomerLiaison;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using Ont3010_Project_YA2024.Models.admin;
+using Ont3010_Project_YA2024.Data.Notifications;
 
 namespace Ont3010_Project_YA2024.Controllers.CustomerCon
 {
@@ -14,8 +15,8 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerCon
         private readonly ApplicationDbContext _context;
         private readonly Microsoft.AspNetCore.Identity.UserManager<IdentityUser> _userManager;
 
-        public updateCustomerController(BusinessService businessService, ApplicationDbContext context, Microsoft.AspNetCore.Identity.UserManager<IdentityUser> userManager)
-             : base(businessService, context)
+        public updateCustomerController(BusinessService businessService, ApplicationDbContext context, Microsoft.AspNetCore.Identity.UserManager<IdentityUser> userManager, INotificationService notificationService)
+             : base(businessService, context, notificationService)
         {
             _context = context;
             _userManager = userManager;

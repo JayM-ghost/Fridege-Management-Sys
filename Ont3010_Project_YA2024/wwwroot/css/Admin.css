@@ -46,6 +46,21 @@ body {
 .navbar-brand {
     color: #ffffff;
 }
+.notification-bell {
+    color: white; /* Set the text color to white */
+}
+
+    .notification-bell:hover {
+        color: rgba(255, 255, 255, 0.75); /* Optional: Change color on hover */
+    }
+
+    .notification-bell .badge {
+        position: absolute;
+        top: -5px;
+        right: -10px;
+        font-size: 0.75rem;
+        color: white !important; /* Ensure badge text color is white */
+    }
 
     .navbar-brand:hover {
         color: #ffffff;
