@@ -83,19 +83,7 @@ namespace Ont3010_Project_YA2024.Controllers.CustomerCon
                 UnprocessedAllocations = unprocessedAllocations,
                 AllocationGraphData = allocationData
             };
-            var totalReportsCreated = _context.Reports.Count(r => r.CustomerId == customer.CustomerId);
-            var totalNewFridgeRequests = _context.NewFridgeRequests.Count(f => f.CustomerId == customer.CustomerId );
 
-            ViewData["TotalReportsCreated"] = totalReportsCreated;
-            ViewData["TotalNewFridgeRequests"] = totalNewFridgeRequests;
-
-            // Fetch all customer reports and fridge requests if needed
-            var customerReports = _context.Reports.Where(r => r.CustomerId == customer.CustomerId).ToList();
-            var fridgeRequests = _context.NewFridgeRequests.Where(f => f.CustomerId == customer.CustomerId).ToList();
-
-            // Pass the data to the view (without a ViewModel)
-            ViewBag.CustomerReports = customerReports;
-            ViewBag.FridgeRequests = fridgeRequests;
             return View(viewModel);
         }
 

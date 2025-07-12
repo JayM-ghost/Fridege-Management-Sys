@@ -430,142 +430,6 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.ToTable("FridgeAllocations");
                 });
 
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.CustomerReport.NewFridgeRequest", b =>
-                {
-                    b.Property<int>("NewFridgeRequestId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NewFridgeRequestId"));
-
-                    b.Property<string>("Capacity")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Condition")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("CustomerId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("DateApplied")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Duration")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ModelType")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("NewFridgeRequestId");
-
-                    b.HasIndex("CustomerId");
-
-                    b.ToTable("NewFridgeRequests");
-                });
-
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.CustomerReport.Report", b =>
-                {
-                    b.Property<int>("ReportId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReportId"));
-
-                    b.Property<DateTime?>("AppointmentDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("CustomerId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("DateReported")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("EstimatedRepairDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("FaultDescription")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("FridgeId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("HasBeenRepairedBefore")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModelType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SerialNumber")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TechnicianDiagnosis")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("TechnicianId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("TechnicianName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("WarrantyEndDate")
-                        .IsRequired()
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("ReportId");
-
-                    b.HasIndex("CustomerId");
-
-                    b.HasIndex("FridgeId", "SerialNumber");
-
-                    b.ToTable("Reports");
-                });
-
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.FaultTechnician.FaultTech", b =>
-                {
-                    b.Property<int>("TechnicianId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TechnicianId"));
-
-                    b.Property<int>("CustomerId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ReportId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("TechnicianName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("TechnicianId");
-
-                    b.HasIndex("CustomerId");
-
-                    b.HasIndex("ReportId")
-                        .IsUnique();
-
-                    b.ToTable("FaultTechs");
-                });
-
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", b =>
                 {
                     b.Property<int>("FridgeId")
@@ -796,12 +660,6 @@ namespace Ont3010_Project_YA2024.Migrations
                         .HasColumnType("int")
                         .HasColumnName("RequestStatus");
 
-                    b.Property<int?>("SupplierDSupplierId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("SupplierId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Urgency")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -810,8 +668,6 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.HasKey("PurchaseRequestId");
 
                     b.HasIndex("EmployeeId");
-
-                    b.HasIndex("SupplierDSupplierId");
 
                     b.HasIndex("FridgeId", "SerialNumber");
 
@@ -901,253 +757,6 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Notifications");
-                });
-
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.Purchasing_manager.DeliveryNote", b =>
-                {
-                    b.Property<int>("DeliveryNoteId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DeliveryNoteId"));
-
-                    b.Property<DateTime>("DateOfIssue")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("DeliveryDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("DeliveryInstructions")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("ItemDescription")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("OrderNumber")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("PaymentTerms")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
-
-                    b.Property<string>("RecipientAddress")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("RecipientName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("SupplierAddress")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("SupplierDSupplierId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("SupplierName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<decimal>("UnitPrice")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("DeliveryNoteId");
-
-                    b.HasIndex("SupplierDSupplierId");
-
-                    b.ToTable("DeliveryNotes");
-                });
-
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.Purchasing_manager.PurchaseOrder", b =>
-                {
-                    b.Property<int>("PurchaseOrderId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PurchaseOrderId"));
-
-                    b.Property<string>("Address")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ContactNumber")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("DateCreated")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ItemDescription")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("QuotationNumber")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("QuotedPrice")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("SupplierName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("PurchaseOrderId");
-
-                    b.ToTable("PurchaseOrders");
-                });
-
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.Purchasing_manager.Quotation", b =>
-                {
-                    b.Property<int>("QuotationId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("QuotationId"));
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("RFQId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("SupplierId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("UpdatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("UpdatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("QuotationId");
-
-                    b.HasIndex("RFQId");
-
-                    b.HasIndex("SupplierId");
-
-                    b.ToTable("Quotations");
-                });
-
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.Purchasing_manager.RFQ", b =>
-                {
-                    b.Property<int>("RFQId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RFQId"));
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<decimal>("Price")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("PurchaseRequestId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<int>("SupplierId")
-                        .HasColumnType("int");
-
-                    b.HasKey("RFQId");
-
-                    b.HasIndex("PurchaseRequestId");
-
-                    b.HasIndex("SupplierId");
-
-                    b.ToTable("RFQs");
-                });
-
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.Purchasing_manager.SupplierD", b =>
-                {
-                    b.Property<int>("SupplierId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SupplierId"));
-
-                    b.Property<int>("AlternnativePhoneNumber")
-                        .HasColumnType("int");
-
-                    b.Property<string>("BusinessRole")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("City")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Code")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Country")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("EmailAddress")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LegalStatus")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Password")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<int>("PhoneNumber")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Province")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("StreetAddress")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SupplierName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("SupplierId");
-
-                    b.ToTable("Suppliers");
                 });
 
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.admin.Business", b =>
@@ -1439,55 +1048,6 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Navigation("Fridge");
                 });
 
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.CustomerReport.NewFridgeRequest", b =>
-                {
-                    b.HasOne("Ont3010_Project_YA2024.Models.CustomerLiaison.Customer", "Customer")
-                        .WithMany()
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Customer");
-                });
-
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.CustomerReport.Report", b =>
-                {
-                    b.HasOne("Ont3010_Project_YA2024.Models.CustomerLiaison.Customer", "Customer")
-                        .WithMany("Reports")
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", "Fridge")
-                        .WithMany("Reports")
-                        .HasForeignKey("FridgeId", "SerialNumber")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Customer");
-
-                    b.Navigation("Fridge");
-                });
-
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.FaultTechnician.FaultTech", b =>
-                {
-                    b.HasOne("Ont3010_Project_YA2024.Models.CustomerLiaison.Customer", "Customer")
-                        .WithMany()
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Ont3010_Project_YA2024.Models.CustomerReport.Report", "Report")
-                        .WithOne("FaultTech")
-                        .HasForeignKey("Ont3010_Project_YA2024.Models.FaultTechnician.FaultTech", "ReportId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Customer");
-
-                    b.Navigation("Report");
-                });
-
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", b =>
                 {
                     b.HasOne("Ont3010_Project_YA2024.Models.admin.Employee", "Employee")
@@ -1540,10 +1100,6 @@ namespace Ont3010_Project_YA2024.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Ont3010_Project_YA2024.Models.Purchasing_manager.SupplierD", null)
-                        .WithMany("PurchaseRequests")
-                        .HasForeignKey("SupplierDSupplierId");
-
                     b.HasOne("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", "Fridge")
                         .WithMany("PurchaseRequests")
                         .HasForeignKey("FridgeId", "SerialNumber")
@@ -1572,51 +1128,6 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Navigation("Fridge");
                 });
 
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.Purchasing_manager.DeliveryNote", b =>
-                {
-                    b.HasOne("Ont3010_Project_YA2024.Models.Purchasing_manager.SupplierD", null)
-                        .WithMany("DeliveryNotes")
-                        .HasForeignKey("SupplierDSupplierId");
-                });
-
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.Purchasing_manager.Quotation", b =>
-                {
-                    b.HasOne("Ont3010_Project_YA2024.Models.Purchasing_manager.RFQ", "RFQ")
-                        .WithMany()
-                        .HasForeignKey("RFQId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Ont3010_Project_YA2024.Models.Purchasing_manager.SupplierD", "Supplier")
-                        .WithMany("Quotations")
-                        .HasForeignKey("SupplierId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("RFQ");
-
-                    b.Navigation("Supplier");
-                });
-
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.Purchasing_manager.RFQ", b =>
-                {
-                    b.HasOne("Ont3010_Project_YA2024.Models.InventoryLiaison.PurchaseRequest", "PurchaseRequest")
-                        .WithMany()
-                        .HasForeignKey("PurchaseRequestId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Ont3010_Project_YA2024.Models.Purchasing_manager.SupplierD", "Supplier")
-                        .WithMany("RFQs")
-                        .HasForeignKey("SupplierId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("PurchaseRequest");
-
-                    b.Navigation("Supplier");
-                });
-
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.admin.Setting", b =>
                 {
                     b.HasOne("Ont3010_Project_YA2024.Models.admin.Business", "Business")
@@ -1633,19 +1144,11 @@ namespace Ont3010_Project_YA2024.Migrations
                     b.Navigation("FridgeAllocations");
 
                     b.Navigation("ProcessAllocations");
-
-                    b.Navigation("Reports");
                 });
 
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.CustomerLiaison.FridgeAllocation", b =>
                 {
                     b.Navigation("ProcessAllocations");
-                });
-
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.CustomerReport.Report", b =>
-                {
-                    b.Navigation("FaultTech")
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.InventoryLiaison.Fridge", b =>
@@ -1656,25 +1159,12 @@ namespace Ont3010_Project_YA2024.Migrations
 
                     b.Navigation("PurchaseRequests");
 
-                    b.Navigation("Reports");
-
                     b.Navigation("ScrappedFridges");
                 });
 
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.Notification", b =>
                 {
                     b.Navigation("EmployeeNotificationStatuses");
-                });
-
-            modelBuilder.Entity("Ont3010_Project_YA2024.Models.Purchasing_manager.SupplierD", b =>
-                {
-                    b.Navigation("DeliveryNotes");
-
-                    b.Navigation("PurchaseRequests");
-
-                    b.Navigation("Quotations");
-
-                    b.Navigation("RFQs");
                 });
 
             modelBuilder.Entity("Ont3010_Project_YA2024.Models.admin.Business", b =>

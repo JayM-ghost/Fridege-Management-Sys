@@ -1,6 +1,5 @@
 ﻿using Ont3010_Project_YA2024.Models.admin;
 using Ont3010_Project_YA2024.Models.CustomerLiaison;
-using Ont3010_Project_YA2024.Models.CustomerReport;
 using System.ComponentModel.DataAnnotations;
 
 namespace Ont3010_Project_YA2024.Models.InventoryLiaison
@@ -104,7 +103,6 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         public DateTime? LastModifiedDate { get; set; }
 
         // Navigation property
-        public ICollection<Report> Reports { get; set; }
         public ICollection<FridgeAllocation> FridgeAllocations { get; set; }
         public ICollection<ProcessAllocation> ProcessAllocations { get; set; }
         public ICollection<PurchaseRequest> PurchaseRequests { get; set; }

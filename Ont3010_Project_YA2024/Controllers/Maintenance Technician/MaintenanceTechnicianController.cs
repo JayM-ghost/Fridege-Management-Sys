@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Ont3010_Project_YA2024.Controllers.FaultTechnician;
+using Ont3010_Project_YA2024.Controllers.Fault_Technician;
 using Ont3010_Project_YA2024.Data.Helpers;
 using Ont3010_Project_YA2024.Data;
 using Ont3010_Project_YA2024.Data.Notifications;

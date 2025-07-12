@@ -176,10 +176,8 @@ namespace Ont3010_Project_YA2024.Areas.Identity.Pages.Account
                 // Fetch the customer details using the user's email
                 var customer = await _context.Customers.SingleOrDefaultAsync(c => c.EmailAddress == Input.Email);
 
-                var supplier = await _context.Suppliers.SingleOrDefaultAsync(s => s.EmailAddress == Input.Email);
-
                 // Check if the employee exists and is active, or if the customer exists and is active
-                if ((employee == null || employee.IsDeleted) && (customer == null || customer.IsDeleted)&&(supplier==null))
+                if ((employee == null || employee.IsDeleted) && (customer == null || customer.IsDeleted))
                 {
                     ModelState.AddModelError(string.Empty, "This account is no longer active.");
                     await SetLayoutData();

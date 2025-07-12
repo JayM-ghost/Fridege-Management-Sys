@@ -66,7 +66,6 @@ namespace Ont3010_Project_YA2024.Models.InventoryLiaison
         // Navigation property
         public virtual Fridge Fridge { get; set; }
 
-        public int? SupplierId { get; set; }
         public Employee Employee { get; set; }
     }
 }

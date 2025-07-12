@@ -111,7 +111,51 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapControllerRoute(
+    name: "admin",
+    pattern: "Admin/{action=Index}/{id?}",
+    defaults: new { controller = "AdminDashboard" });
 
+app.MapControllerRoute(
+    name: "customerLiaison",
+    pattern: "CustomerLiaison/{action=Index}/{id?}",
+    defaults: new { controller = "CustomerLiaison" });
+
+app.MapControllerRoute(
+    name: "inventoryLiaison",
+    pattern: "InventoryLiaison/{action=Index}/{id?}",
+    defaults: new { controller = "InventoryLiaison" });
+app.MapControllerRoute(
+    name: "fridgeDetails",
+    pattern: "Fridge/Details/{id}/{serialNumber?}",
+    defaults: new { controller = "Fridge", action = "Details" });
+
+app.MapControllerRoute(
+    name: "fridgeEdit",
+    pattern: "Fridge/Edit/{id}/{serialNumber?}",
+    defaults: new { controller = "Fridge", action = "Edit" });
+
+app.MapControllerRoute(
+    name: "fridgeDelete",
+    pattern: "Fridge/Delete/{id}/{serialNumber?}",
+    defaults: new { controller = "Fridge", action = "Delete" });
+
+app.MapControllerRoute(
+    name: "Fault Technician",
+    pattern: "Fault Technician/{action=Index}/{id?}",
+    defaults: new { controller = "Fault Technician" });
+app.MapControllerRoute(
+    name: "Customer",
+    pattern: "Customer/{action=Index}/{id?}",
+    defaults: new { controller = "Customer" });
+app.MapControllerRoute(
+    name: "Maintenance Technician",
+    pattern: "Maintenance Technician/{action=Index}/{id?}",
+    defaults: new { controller = "Maintenance Technician" });
+app.MapControllerRoute(
+    name: "Purchasing Manager",
+    pattern: "Purchasing Manager/{action=Index}/{id?}",
+    defaults: new { controller = "Purchasing Manager" });
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
