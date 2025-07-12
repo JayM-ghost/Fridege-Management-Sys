@@ -94,6 +94,40 @@
                             <span class="text">Dashboard</span>
                         </a>
                     </li>
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/Supplier/Create") ? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="Supplier" asp-action="Create">
+
+                            <span class="text">Register Supplier </span>
+                        </a>
+                    </li>
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/Supplier/Index")? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="Supplier" asp-action="List">
+                            <!-- Dashboard icon -->
+                            <img src="~/images/adminIcons/dashboard.png" width="30" height="30" alt="Dashboard" />
+                            <span class="text">Manage Suppliers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/PurchasingManager/ViewUnassignedRequests") ? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="PurchasingManager" asp-action="ViewUnassignedRequests">
+                            <!-- Dashboard icon -->
+                            <img src="~/images/adminIcons/dashboard.png" width="30" height="30" alt="Dashboard" />
+                            <span class="text">Procurement</span>
+                        </a>
+                    </li>
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/Quotation/Index") ? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="Quotation" asp-action="Index">
+                            <!-- Dashboard icon -->
+                            <img src="~/images/adminIcons/dashboard.png" width="30" height="30" alt="Dashboard" />
+                            <span class="text">Quotations</span>
+                        </a>
+                    </li>
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/PurchaseOrder/Index") ? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="PurchaseOrder" asp-action="Index">
+                            <!-- Dashboard icon -->
+                            <img src="~/images/adminIcons/dashboard.png" width="30" height="30" alt="Dashboard" />
+                            <span class="text">Purchase Order</span>
+                        </a>
+                    </li>
                 </ul>
 
             </div>

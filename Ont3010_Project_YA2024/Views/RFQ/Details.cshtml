@@ -1,0 +1,25 @@
+﻿@model Ont3010_Project_YA2024.Models.Purchasing_manager.RFQ
+@{
+    ViewData["Title"] = "RFQ Details";
+    Layout = "~/Views/Shared/_SupplierLayout.cshtml";
+}
+<h2>RFQ Details</h2>
+
+<div>
+    <h4>RFQ ID: @Model.RFQId</h4>
+    <p>Status: @Model.Status</p>
+    <p>Created Date: @Model.CreatedDate.ToString("yyyy-MM-dd")</p>
+    <h5>Purchase Request Details</h5>
+    <p>Request ID: @Model.PurchaseRequest.PurchaseRequestId</p>
+    <p>SerialNumber: @Model.PurchaseRequest.SerialNumber</p>
+    <p>Quantity: @Model.PurchaseRequest.Quantity</p>
+    <p>CreatedDate: @Model.PurchaseRequest.CreatedDate</p>
+    <h5>Supplier Details</h5>
+    <p>CreatedBy: @Model.Supplier.CreatedBy</p>
+  
+    
+</div>
+
+<div class="mt-4">
+   <a asp-action="Index" class="btn btn-secondary">Back</a>
+ </div>

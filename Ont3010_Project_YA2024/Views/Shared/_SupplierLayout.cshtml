@@ -34,7 +34,7 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex flex-sm-row-reverse">
-                    <partial name="_LoginPartial.cshtml"></partial>
+                    <partial name="_LoginPartialC.cshtml"></partial>
                     @{
                         // Cast ViewBag.Notifications to List<Notification>
                         var notifications = ViewBag.Notifications as List<Ont3010_Project_YA2024.Models.Notification>;
@@ -92,6 +92,34 @@
                             <!-- Dashboard icon -->
                             <img src="~/images/adminIcons/dashboard.png" width="30" height="30" alt="Dashboard" />
                             <span class="text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/RFQ/Index")? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="RFQ" asp-action="Index">
+                            <!-- Dashboard icon -->
+                            <img src="~/images/adminIcons/dashboard.png" width="30" height="30" alt="Dashboard" />
+                            <span class="text">RFQs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/Quotation/Index") ? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="Quotation" asp-action="Index">
+                            <!-- Dashboard icon -->
+                            <img src="~/images/adminIcons/dashboard.png" width="30" height="30" alt="Dashboard" />
+                            <span class="text">Quotations</span>
+                        </a>
+                    </li>
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/PurchaseOrder/Index") ? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="PurchaseOrder" asp-action="Index">
+                            <!-- Dashboard icon -->
+                            <img src="~/images/adminIcons/dashboard.png" width="30" height="30" alt="Dashboard" />
+                            <span class="text">Purchase Order</span>
+                        </a>
+                    </li>
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/DeliveryNote/Index") ? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="DeliveryNote" asp-action="Index">
+                            <!-- Dashboard icon -->
+                            <img src="~/images/adminIcons/dashboard.png" width="30" height="30" alt="Dashboard" />
+                            <span class="text">Delivery Note</span>
                         </a>
                     </li>
                 </ul>

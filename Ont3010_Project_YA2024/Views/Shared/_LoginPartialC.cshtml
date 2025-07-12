@@ -63,6 +63,7 @@
         var userId = UserManager.GetUserId(User);
         var user = await UserManager.FindByIdAsync(userId);
         var customer = await Context.Customers.FirstOrDefaultAsync(c => c.EmailAddress == user.Email);
+        var supplier = await Context.Suppliers.FirstOrDefaultAsync(s => s.EmailAddress == user.Email);
 
         if (customer != null)
         {
@@ -106,6 +107,42 @@
                             <i class="fa-solid fa-lock"></i> Password
                         </a>
                     </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form id="logoutForm" class="dropdown-item" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                            <button id="logout" type="submit" class="btn btn-link">
+                                <i class="fa-solid fa-sign-out-alt"></i> Sign out
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        }
+      else if (supplier != null)
+        {
+            var displayName = $"{supplier.FirstName} {supplier.LastName}";
+            var defaultProfilePicture = "/images/adminIcons/Profile.png"; // Adjust the default image path
+
+            // Convert byte[] to Base64 string for profile photo
+            string profilePictureBase64 = null;
+          
+            var profilePictureDataUrl = profilePictureBase64 != null ? $"data:image/png;base64,{profilePictureBase64}" : defaultProfilePicture;
+
+            <div class="dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fa-solid fa-caret-down"></i> <!-- Font Awesome caret-down icon -->
+                    <span class="display-name">@displayName</span>
+                    <img src="@profilePictureDataUrl" class="rounded-circle profile-picture" style="width: 45px; height: 45px;" alt="Profile Picture">
+                </a>
+
+                <!-- Dropdown menu items -->
+                <ul class="dropdown-menu" aria-labelledby="userDropdown">
+                    <li class="nav-item">
+                        <a asp-controller="Supplier" asp-action="Index" asp-route-id="@supplier.SupplierId" class="nav-link">
+                            <i class="fa-solid fa-home"></i> Home
+                        </a>
+                    </li>
+
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form id="logoutForm" class="dropdown-item" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">

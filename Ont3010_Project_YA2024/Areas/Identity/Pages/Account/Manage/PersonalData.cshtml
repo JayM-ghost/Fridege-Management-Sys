@@ -25,12 +25,14 @@
                 <i class="fas fa-edit"></i> Edit
             </a>
         }
+
         else
         {
             <a asp-controller="EditProfile" asp-action="EditProfile" asp-route-id="@Model.Employee.EmployeeId" class="btn btn-light btn-sm">
                 <i class="fas fa-edit"></i> Edit
             </a>
         }
+        
     </div>
     <div class="card-body">
         <div class="profile-photo text-center mb-4">

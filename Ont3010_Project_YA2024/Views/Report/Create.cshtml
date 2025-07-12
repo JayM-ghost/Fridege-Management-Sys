@@ -1,0 +1,106 @@
+﻿@model Ont3010_Project_YA2024.Models.CustomerReport.Report
+
+@{
+    ViewData["Title"] = "Create Fault Report";
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+}
+
+<h1 class="text-center">
+    <i class="fas fa-plus-circle"></i> Create Fault Report
+</h1>
+
+<form asp-action="Create" method="post" id="fridgeForm">
+    <input type="hidden" asp-for="CustomerId" />
+
+    <div class="form-group">
+        <label asp-for="DateReported"></label>
+        <input asp-for="DateReported" class="form-control" />
+        <span asp-validation-for="DateReported" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label for="SerialNumber">Select Serial Number</label>
+        <!-- Dropdown to select fridge by Serial Number -->
+        <select id="serialNumberDropdown" name="SerialNumber" class="form-control">
+            <option value="">Select a fridge</option>
+            @foreach (var fridge in ViewBag.Fridges)
+            {
+                <option value="@fridge.SerialNumber" data-fridgeid="@fridge.FridgeId" data-modeltype="@fridge.ModelType">
+                    @fridge.SerialNumber
+                </option>
+            }
+        </select>
+        <span id="serialNumberError" style="color:red; display:none;">Please select a valid Serial Number.</span>
+    </div>
+
+    <div class="form-group">
+        <label for="FridgeId">Fridge ID</label>
+        <input type="text" id="fridgeIdInput" name="FridgeId" class="form-control" readonly />
+    </div>
+
+    <div class="form-group">
+        <label for="ModelType">Model Type</label>
+        <input type="text" id="modelTypeInput" name="ModelType" class="form-control" readonly />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="FaultDescription"></label>
+        <textarea asp-for="FaultDescription" class="form-control"></textarea>
+        <span asp-validation-for="FaultDescription" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="HasBeenRepairedBefore"></label>
+        <select asp-for="HasBeenRepairedBefore" class="form-control">
+            <option value="" disabled selected>Select</option>
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+        </select>
+        <span asp-validation-for="HasBeenRepairedBefore" class="text-danger"></span>
+    </div>
+
+    <div class="form-group" style="margin-top: 10px;">
+        <input type="submit" value="Create" class="btn btn-primary" />
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to List
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const serialNumberDropdown = document.getElementById('serialNumberDropdown');
+            const fridgeIdInput = document.getElementById('fridgeIdInput');
+            const modelTypeInput = document.getElementById('modelTypeInput');
+            const serialNumberError = document.getElementById('serialNumberError');
+            const fridgeForm = document.getElementById('fridgeForm');
+
+            // Populate FridgeId and ModelType based on selected Serial Number
+            serialNumberDropdown.addEventListener('change', function () {
+                const selectedOption = serialNumberDropdown.options[serialNumberDropdown.selectedIndex];
+                const fridgeId = selectedOption.getAttribute('data-fridgeid');
+                const modelType = selectedOption.getAttribute('data-modeltype');
+
+                // Set FridgeId and ModelType
+                fridgeIdInput.value = fridgeId || '';
+                modelTypeInput.value = modelType || '';
+            });
+
+            // Client-side validation before form submission
+            fridgeForm.addEventListener('submit', function (e) {
+                if (serialNumberDropdown.value === "") {
+                    // Show error message
+                    serialNumberError.style.display = 'block';
+                    e.preventDefault(); // Prevent form submission
+                } else {
+                    // Hide error message if selection is valid
+                    serialNumberError.style.display = 'none';
+                }
+            });
+        });
+    </script>
+}

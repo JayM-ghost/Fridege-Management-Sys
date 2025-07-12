@@ -1,0 +1,50 @@
+﻿@model IEnumerable<Ont3010_Project_YA2024.Models.Purchasing_manager.DeliveryNote>
+
+
+@{
+    ViewData["Title"] = "Create Supplier";
+    Layout = "~/Views/Shared/_SupplierLayout.cshtml";
+}
+<h2>Delivery Notes</h2>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New Delivery Note</a>
+</p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Order Number</th>
+            <th>Supplier Name</th>
+            <th>Delivery Date</th>
+            <th>Recepeient Name</th>
+            <th>Quantity </th>
+            <th>Unit Price</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var deliveryNote in Model)
+        {
+            <tr>
+                <td>@deliveryNote.OrderNumber</td>
+                <td>@deliveryNote.SupplierName</td>
+                <td>@deliveryNote.DeliveryDate.ToShortDateString()</td>
+                <td>@deliveryNote.RecipientName)</td>
+                <td>@deliveryNote.Quantity</td>
+                <td>@deliveryNote.UnitPrice</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@deliveryNote.DeliveryNoteId" class="btn btn-info">Details</a>
+                    <a asp-action="Edit" asp-route-id="@deliveryNote.DeliveryNoteId" class="btn btn-warning">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@deliveryNote.DeliveryNoteId" class="btn btn-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

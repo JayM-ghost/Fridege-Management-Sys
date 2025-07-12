@@ -1,4 +1,5 @@
-﻿using Ont3010_Project_YA2024.Models.InventoryLiaison;
+﻿using Ont3010_Project_YA2024.Models.CustomerReport;
+using Ont3010_Project_YA2024.Models.InventoryLiaison;
 using System.ComponentModel.DataAnnotations;
 
 namespace Ont3010_Project_YA2024.Models.CustomerLiaison
@@ -112,7 +113,7 @@ namespace Ont3010_Project_YA2024.Models.CustomerLiaison
         public bool HasAllocations => FridgeAllocations?.Any() == true || ProcessAllocations?.Any() == true;
         [Display(Name = "Is Deleted")]
         public bool IsDeleted { get; set; } = false;
-
+        public ICollection<Report> Reports { get; set; }
         public ICollection<FridgeAllocation> FridgeAllocations { get; set; }
         public ICollection<ProcessAllocation> ProcessAllocations { get; set; }
        

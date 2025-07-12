@@ -1,0 +1,183 @@
+@model Report
+@using Ont3010_Project_YA2024.Models.CustomerReport
+@{
+    ViewData["Title"] = "Process Reports";
+    Layout = "~/Views/Shared/_FaultTechnicianLayout.cshtml";  // Make sure you use the correct layout
+}
+
+
+<div class="form-container">
+    <h1>Process Report</h1>
+    <form asp-action="Process" asp-controller="FaultTechnician" method="post">
+        <input type="hidden" name="reportId" value="@Model.ReportId" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <!-- Customer Information Card -->
+        <div class="card mb-5 shadow-lg">
+            <div class="card-body">
+                <h3 class="font-weight-bold mb-3 text-primary"><i class="fas fa-user"></i> Customer Information</h3>
+                @if (Model.Customer != null)
+
+                {
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Name:</strong> @Model.Customer.FirstName @Model.Customer.LastName</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Phone:</strong> @Model.Customer.PhoneNumber</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Email:</strong> @Model.Customer.EmailAddress</p>
+                        </div>
+                    </div>
+                }
+
+                else
+
+                {
+                    <p>Customer information not available.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Fault Description Card -->
+        <div class="card mb-5 shadow-lg">
+            <div class="card-body">
+                <h3 class="font-weight-bold mb-3 text-primary"><i class="fas fa-file-alt"></i> Fault Description</h3>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Serial Number:</strong> @Model.SerialNumber</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Model Type:</strong> @Model.ModelType</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Fault Description:</strong> @Model.FaultDescription</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Date Reported:</strong> @Model.DateReported.ToString("yyyy-MM-dd")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Warranty End Date:</strong> @(Model.WarrantyEndDate?.ToString("yyyy-MM-dd") ?? "N/A")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Input by Fault Technician Card -->
+        <div class="card mb-5 shadow-lg">
+            <div class="card-body">
+                <h3 class="font-weight-bold mb-3 text-primary"><i class="fas fa-tools"></i> Data Input by Fault Technician</h3>
+                <div class="form-group">
+                    <label for="Status">Status</label>
+                    <select id="Status" name="Status" class="form-control" required>
+                        <option value="">Select Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Repair Completed">Repair Completed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="AppointmentDate">Appointment Date</label>
+                    <input type="date" id="AppointmentDate" name="AppointmentDate" class="form-control" value="@Model.AppointmentDate?.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="form-group">
+                    <label for="diagnosis">Technician Diagnosis</label>
+                    <textarea name="diagnosis" class="form-control">@Model.TechnicianDiagnosis</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="EstimatedRepairDate">Estimated Repair Date</label>
+                    <input type="date" id="EstimatedRepairDate" name="EstimatedRepairDate" class="form-control" value="@Model.EstimatedRepairDate?.ToString("yyyy-MM-dd")" required />
+                </div>
+            </div>
+        </div>
+
+        <!-- Button Group -->
+        <div class="text-center">
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary btn-lg">Process</button>
+                <a href="@Url.Action("AssignedReports", "FaultTechnician")" class="btn btn-secondary btn-lg">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+    body {
+        font-family: Arial, sans-serif; /* Set a readable font */
+        background-color: #f8f9fa; /* Light background color */
+        margin: 0;
+        padding: 20px; /* Padding for the body */
+    }
+
+    .form-container {
+        max-width: 800px; /* Increase max width for better spacing */
+        margin: auto; /* Center the form */
+        padding: 20px; /* Padding inside the form */
+    }
+
+    h1 {
+        text-align: center; /* Center the heading */
+        margin-bottom: 20px; /* Space below the heading */
+    }
+
+    h3 {
+        color: #007bff; /* Blue color for section headers */
+        font-size: 1.8rem; /* Larger section headers */
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    p {
+        font-size: 1.2rem; /* Slightly larger font for better readability */
+        line-height: 1.6; /* Increased line height for spacing */
+        color: #555; /* Softer font color */
+    }
+
+    .btn-primary {
+        background-color: #007bff; /* Bootstrap primary color */
+        border: none; /* No border */
+        color: white; /* White text */
+        border-radius: 5px; /* Rounded corners for buttons */
+        padding: 10px 20px; /* Increased padding for buttons */
+    }
+
+    .btn-secondary {
+        background-color: #6c757d; /* Bootstrap secondary color */
+        border: none; /* No border */
+        color: white; /* White text */
+        border-radius: 5px; /* Rounded corners for buttons */
+        padding: 10px 20px; /* Increased padding for buttons */
+    }
+
+    .btn-primary:hover {
+        background-color: #0056b3; /* Darker shade on hover */
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268; /* Darker shade on hover */
+    }
+
+    .shadow-lg {
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+    }
+
+    .button-group {
+        display: flex; /* Use flexbox to align buttons */
+        justify-content: center; /* Center the buttons */
+        margin-top: 20px; /* Space above button group */
+    }
+
+        /* Flexbox button styling */
+        .button-group button {
+            flex: 1; /* Make buttons equal width */
+            margin: 0 10px; /* Space between buttons */
+            padding: 10px; /* Padding for buttons */
+        }
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

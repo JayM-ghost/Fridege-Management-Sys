@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Ont3010_Project_YA2024.Models.CustomerLiaison;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
+using Ont3010_Project_YA2024.Models.Purchasing_manager;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 

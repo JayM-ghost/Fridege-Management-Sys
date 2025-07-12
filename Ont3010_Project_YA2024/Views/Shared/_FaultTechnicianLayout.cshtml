@@ -94,6 +94,27 @@
                             <span class="text">Dashboard</span>
                         </a>
                     </li>
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/FaultTechnician/ViewUnassignedReports") ? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="FaultTechnician" asp-action="ViewUnassignedReports">
+                           
+                            <img src="~/images/fault technician/faulttechnicianicons/viewunassignedreports.svg" width="30" height="30" />
+                            <span class="text">View Unassigned Reports</span>
+                        </a>
+                    </li>
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/FaultTechnician/AssignedReports")  ? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="FaultTechnician" asp-action="AssignedReports">
+                          
+                            <img src="~/images/fault technician/faulttechnicianicons/assignedreports.svg" width="30" height="30" alt="View Allocation" />
+                            <span class="text">Assigned Reports</span>
+                        </a>
+                    </li>
+                    <li class="nav-item @(Context.Request.Path.StartsWithSegments("/FaultTechnician/CompletedReports")  ? "active" : "")">
+                        <a class="nav-link" asp-area="" asp-controller="FaultTechnician" asp-action="CompletedReports">
+                            
+                            <img src="~/images/fault technician/faulttechnicianicons/viewcompletedrepairs.svg" width="30" height="30" />
+                            <span class="text">View Completed Reports</span>
+                        </a>
+                    </li>
                   
                 </ul>
 

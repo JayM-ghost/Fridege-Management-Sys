@@ -5,6 +5,9 @@ using Ont3010_Project_YA2024.Models.CustomerLiaison;
 using Ont3010_Project_YA2024.Models.InventoryLiaison;
 using Ont3010_Project_YA2024.Models;
 using Ont3010_Project_YA2024.Data.Notifications;
+using Ont3010_Project_YA2024.Models.CustomerReport;
+using Ont3010_Project_YA2024.Models.FaultTechnician;
+using Ont3010_Project_YA2024.Models.Purchasing_manager;
 
 
 
@@ -30,6 +33,14 @@ namespace Ont3010_Project_YA2024.Data
         public DbSet<PurchaseRequest> PurchaseRequests { get; set; }
         public DbSet<Notification> Notifications { get; set; }
         public DbSet<EmployeeNotificationStatus> EmployeeNotificationStatuses { get; set; }
+        public DbSet<Report> Reports { get; set; }
+        public DbSet<NewFridgeRequest> NewFridgeRequests { get; set; }
+        public DbSet<FaultTech> FaultTechs { get; set; }
+        public DbSet<PurchaseOrder> PurchaseOrders { get; set; }
+        public DbSet<Quotation> Quotations { get; set; }
+        public DbSet<SupplierD> Suppliers { get; set; }
+        public DbSet<DeliveryNote> DeliveryNotes { get; set; }
+        public DbSet<RFQ> RFQs { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -132,6 +143,17 @@ namespace Ont3010_Project_YA2024.Data
                 .WithOne(p => p.Customer)
                 .HasForeignKey(p => p.CustomerId);
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Report>()
+           .HasOne(r => r.Fridge)
+           .WithMany(f => f.Reports)
+           .HasForeignKey(r => new { r.FridgeId, r.SerialNumber });
+
+            modelBuilder.Entity<RFQ>()
+            .HasOne(r => r.Supplier)
+            .WithMany(s => s.RFQs)
+            .HasForeignKey(r => r.SupplierId)
+            .OnDelete(DeleteBehavior.Restrict); // Optional, depending on how you want to handle deletions
         }
 
 

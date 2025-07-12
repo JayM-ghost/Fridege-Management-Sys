@@ -1,0 +1,106 @@
+@model IEnumerable<Report>
+@using Ont3010_Project_YA2024.Models.CustomerReport
+       
+ @{
+    ViewData["Title"] = "Completed Reports";
+    Layout = "~/Views/Shared/_FaultTechnicianLayout.cshtml";
+  }
+<div class="card shadow-lg p-4 mb-5 bg-white rounded">
+    <div class="card-header bg-white">
+        <h2 class="text-center mb-0 text-dark">Completed Reports</h2>
+    </div>
+    <div class="card-body">
+        <form asp-action="CompletedReports" method="post">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Report ID</th>
+                            <th>Customer</th>
+                            <th>Status</th>
+                            <th>Technician Name</th>
+                            <th>Appointment Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var report in Model)
+                            {
+                                <tr>
+                                    <td>@report.ReportId</td>
+                                    <td>@($"{report.Customer.FirstName} {report.Customer.LastName}")</td>
+                                    <td>@report.Status</td>
+                                    <td>@report.TechnicianName</td>
+                                    <td>@report.AppointmentDate?.ToString("yyyy-MM-dd")</td>
+                                    <td>
+                                        <a asp-action="Details" asp-controller="FaultTechnician" asp-route-reportId="@report.ReportId" class="btn btn-info">
+                                            View Details
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center">No completed reports available.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    h2 {
+        color: #000; /* Black color for the heading */
+        font-weight: bold; /* Bold text */
+    }
+
+    .card-header {
+        background-color: #fff; /* White background for the header */
+        border-bottom: 1px solid #e0e0e0; /* Slight border to separate header */
+    }
+
+    .table {
+        margin-top: 20px; /* Spacing above the table */
+        border-radius: 0.5rem; /* Rounded corners for the table */
+        overflow: hidden; /* Ensures that rounded corners are visible */
+    }
+
+        .table th {
+            background-color: #007bff; /* Blue background for the header */
+            color: white; /* White text for the header */
+            text-align: center; /* Center text in header */
+        }
+
+        .table td {
+            vertical-align: middle; /* Vertically center text in cells */
+        }
+
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: #f9f9f9; /* Light gray for odd rows */
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #e9ecef; /* Light background on hover */
+    }
+
+    .btn-info {
+        background-color: #17a2b8; /* Custom color for info button */
+        border-color: #17a2b8; /* Same as background */
+    }
+
+        .btn-info:hover {
+            background-color: #138496; /* Darker on hover */
+            border-color: #117a8b; /* Darker border on hover */
+        }
+
+    .card {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Soft shadow */
+    }
+</style>

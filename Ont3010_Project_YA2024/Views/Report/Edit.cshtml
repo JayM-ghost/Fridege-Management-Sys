@@ -1,0 +1,94 @@
+﻿@model Ont3010_Project_YA2024.Models.CustomerReport.Report
+
+@{
+    ViewData["Title"] = "Edit Report";
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+}
+
+<h2>Edit Report</h2>
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="ReportId" /> <!-- Hidden field to store the Report ID -->
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-group">
+        <label asp-for="DateReported" class="control-label"></label>
+        <input asp-for="DateReported" class="form-control" readonly /> <!-- Read-only field -->
+        <span asp-validation-for="DateReported" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="FridgeId" class="control-label"></label>
+        <input asp-for="FridgeId" class="form-control" readonly /> <!-- Read-only field for Fridge ID -->
+        <span asp-validation-for="FridgeId" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="SerialNumber" class="control-label"></label>
+        <input asp-for="SerialNumber" class="form-control" readonly /> <!-- Read-only field for Serial Number -->
+        <span asp-validation-for="SerialNumber" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="ModelType" class="control-label"></label>
+        <input asp-for="ModelType" class="form-control" readonly /> <!-- Read-only field -->
+        <span asp-validation-for="ModelType" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="FaultDescription" class="control-label"></label>
+        <textarea asp-for="FaultDescription" class="form-control"></textarea> <!-- Editable field -->
+        <span asp-validation-for="FaultDescription" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="HasBeenRepairedBefore" class="control-label"></label>
+        <select asp-for="HasBeenRepairedBefore" class="form-control">
+            <option value="" disabled>Select</option>
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+        </select>
+        <span asp-validation-for="HasBeenRepairedBefore" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="WarrantyEndDate" class="control-label"></label>
+        <input asp-for="WarrantyEndDate" class="form-control" readonly /> <!-- Read-only field -->
+        <span asp-validation-for="WarrantyEndDate" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="TechnicianName" class="control-label"></label>
+        <input asp-for="TechnicianName" class="form-control" readonly /> <!-- Read-only field -->
+        <span asp-validation-for="TechnicianName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Status" class="control-label"></label>
+        <input asp-for="Status" class="form-control" readonly /> <!-- Read-only field -->
+        <span asp-validation-for="Status" class="text-danger"></span>
+    </div>
+
+
+    <div class="form-group">
+        <label asp-for="TechnicianDiagnosis" class="control-label"></label>
+        <textarea asp-for="TechnicianDiagnosis" class="form-control" readonly></textarea> <!-- Read-only field -->
+        <span asp-validation-for="TechnicianDiagnosis" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="AppointmentDate" class="control-label"></label>
+        <input asp-for="AppointmentDate" type="text" class="form-control" readonly /> <!-- Read-only field -->
+        <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+    </div>
+
+    <div class="form-group" style="margin-top: 10px;">
+        <input type="submit" value="Update Report" class="btn btn-primary" /> <!-- Submit button to update the report -->
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to List
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+
