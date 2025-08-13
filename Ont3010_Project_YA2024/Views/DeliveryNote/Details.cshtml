@@ -1,0 +1,54 @@
+﻿@model Ont3010_Project_YA2024.Models.Purchasing_manager.DeliveryNote
+
+
+@{
+    ViewData["Title"] = "Create Supplier";
+    Layout = "~/Views/Shared/_SupplierLayout.cshtml";
+}
+
+<h2>Delivery Note Details</h2>
+
+<div>
+    <h4>Delivery Note</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">Order Number</dt>
+        <dd class="col-sm-9">@Model.OrderNumber</dd>
+
+        <dt class="col-sm-3">Supplier Name</dt>
+        <dd class="col-sm-9">@Model.SupplierName</dd>
+
+        <dt class="col-sm-3">Supplier Address</dt>
+        <dd class="col-sm-9">@Model.SupplierAddress</dd>
+
+        <dt class="col-sm-3">Recipient Name</dt>
+        <dd class="col-sm-9">@Model.RecipientName</dd>
+
+        <dt class="col-sm-3">Recipient Address</dt>
+        <dd class="col-sm-9">@Model.RecipientAddress</dd>
+
+        <dt class="col-sm-3">Delivery Date</dt>
+        <dd class="col-sm-9">@Model.DeliveryDate.ToShortDateString()</dd>
+
+        <dt class="col-sm-3">Item Description</dt>
+        <dd class="col-sm-9">@Model.ItemDescription</dd>
+
+        <dt class="col-sm-3">Quantity</dt>
+        <dd class="col-sm-9">@Model.Quantity</dd>
+
+        <dt class="col-sm-3">Unit Price</dt>
+        <dd class="col-sm-9">@Model.UnitPrice.ToString("C")</dd>
+
+        <dt class="col-sm-3">Total Price</dt>
+        <dd class="col-sm-9">@Model.TotalPrice.ToString("C")</dd>
+
+        <dt class="col-sm-3">Payment Terms</dt>
+        <dd class="col-sm-9">@Model.PaymentTerms</dd>
+
+        <dt class="col-sm-3">Delivery Instructions</dt>
+        <dd class="col-sm-9">@Model.DeliveryInstructions</dd>
+
+    </dl>
+
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</div>

@@ -1,0 +1,69 @@
+﻿@model Ont3010_Project_YA2024.Models.Purchasing_manager.SupplierD
+
+@{
+    ViewData["Title"] = "Supplier Details";
+    Layout = "~/Views/Shared/_PurchasingManagerLayout.cshtml";
+}
+
+<h2>Supplier Details</h2>
+
+<h2>@Model.SupplierName - Details</h2>
+
+<div class="card">
+    <div class="card-header">
+        Supplier Information
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Supplier Name</dt>
+            <dd class="col-sm-9">@Model.SupplierName</dd>
+
+            <dt class="col-sm-3">Phone Number</dt>
+            <dd class="col-sm-9">@Model.PhoneNumber</dd>
+
+            <dt class="col-sm-3">Email Address</dt>
+            <dd class="col-sm-9">@Model.EmailAddress</dd>
+
+            <dt class="col-sm-3">Legal Status</dt>
+            <dd class="col-sm-9">@Model.LegalStatus</dd>
+
+            <dt class="col-sm-3">Street Address</dt>
+            <dd class="col-sm-9">@Model.StreetAddress</dd>
+
+            <dt class="col-sm-3">City</dt>
+            <dd class="col-sm-9">@Model.City</dd>
+
+            <dt class="col-sm-3">Code</dt>
+            <dd class="col-sm-9">@Model.Code</dd>
+
+            <dt class="col-sm-3">Province</dt>
+            <dd class="col-sm-9">@Model.Province</dd>
+
+            <dt class="col-sm-3">Country</dt>
+            <dd class="col-sm-9">@Model.Country</dd>
+
+            <dt class="col-sm-3">First Name</dt>
+            <dd class="col-sm-9">@Model.FirstName</dd>
+
+            <dt class="col-sm-3">Last Name</dt>
+            <dd class="col-sm-9">@Model.LastName</dd>
+
+            <dt class="col-sm-3">Title</dt>
+            <dd class="col-sm-9">@Model.Title</dd>
+
+            <dt class="col-sm-3">Alternative Phone Number</dt>
+            <dd class="col-sm-9">@Model.AlternnativePhoneNumber</dd>
+
+            <dt class="col-sm-3">Business Role</dt>
+            <dd class="col-sm-9">@Model.BusinessRole</dd>
+
+
+            <!-- Add other supplier details as needed -->
+        </dl>
+
+        <a asp-action="List" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back 
+        </a>
+    </div>
+</div>
+

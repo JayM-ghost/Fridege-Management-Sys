@@ -1,0 +1,42 @@
+﻿@model IEnumerable<Ont3010_Project_YA2024.Models.Purchasing_manager.Quotation> // Replace with your actual model namespace
+
+@{
+    ViewData["Title"] = "Purchasing Manager Dashboard";
+    Layout = ViewData["Layout"] as string;
+}
+
+<h2>Quotations</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Quotation ID</th>
+            <th>Created Date</th>
+            <th>Updated By</th>
+            <th>Updated Date</th>
+            <th> Status</th>
+            <th>RFQ ID</th>
+            <th>Supplier ID</th>
+            <th>Purchase Request ID</th>
+          
+            <!-- Add any other columns you want to display -->
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var quotation in Model)
+        {
+            <tr>
+                <td>@quotation.QuotationId</td>
+                <td>@quotation.CreatedDate.ToString("MM/dd/yyyy")</td>
+                <td>@quotation.UpdatedBy</td>
+                <td>@quotation.UpdatedDate?.ToString("MM/dd/yyyy")</td>
+                <td>@quotation.RFQ.Status</td>
+                <td>@quotation.RFQId</td>
+                <td>@quotation.SupplierId</td>
+                <td>@quotation.RFQ.PurchaseRequestId</td>
+             
+                <!-- Add any other columns you want to display -->
+            </tr>
+        }
+    </tbody>
+</table>

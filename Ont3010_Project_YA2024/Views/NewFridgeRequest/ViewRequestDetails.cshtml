@@ -1,0 +1,73 @@
+﻿@model NewFridgeRequest
+@using Ont3010_Project_YA2024.Models.CustomerReport
+
+@{
+    ViewData["Title"] = "View Fridge Request Details";
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    // Make sure you use the correct layout
+}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">@ViewData["Title"]</h2>
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5>Request Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="form-group mb-3">
+                <label><strong>Request ID:</strong></label>
+                <span class="ml-2 badge badge-light text-dark" aria-label="Request ID">@Model.NewFridgeRequestId</span>
+            </div>
+            <div class="form-group mb-3">
+                <label><strong>Date Requested:</strong></label>
+                <span class="ml-2 badge badge-light text-dark" aria-label="Date Requested">@Model.DateApplied.ToString("g")</span>
+            </div>
+            <div class="form-group mb-3">
+                <label><strong>Fridge Type:</strong></label>
+                <span class="ml-2 badge badge-light text-dark" aria-label="Fridge Type">@Model.ModelType</span>
+            </div>
+            <div class="form-group mb-3">
+                <label><strong>Duration:</strong></label>
+                <span class="ml-2 badge badge-light text-dark" aria-label="Fridge Type">@Model.Duration</span>
+            </div>
+            </div>
+            <div class="form-group mb-3">
+                <label><strong>Fridge Condition:</strong></label>
+                <span class="ml-2 badge badge-light text-dark" aria-label="Condition">@Model.Condition</span>
+            </div>
+            <div class="form-group mb-3">
+                <label><strong>Capacity:</strong></label>
+                <span class="ml-2 badge badge-light text-dark" aria-label="Fridge Capacity">@Model.Capacity</span>
+            </div>
+            <div class="form-group mb-3">
+                <label><strong>Status:</strong></label>
+                <span class="ml-2 badge badge-light text-dark" aria-label="Status">@Model.Status</span>
+            </div>
+        </div>
+        <div class="card-footer text-right">
+            <a asp-action="IndexNewRequest" class="btn btn-secondary">Back</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .container {
+        max-width: 800px; /* Set a maximum width for the container */
+    }
+
+    .card {
+        border: 1px solid #007bff; /* Blue border for cards */
+    }
+
+    .text-dark {
+        color: #343a40; /* Dark text for better readability */
+    }
+
+    dt {
+        margin-bottom: 0.5rem; /* Space between dt elements */
+    }
+
+    dd {
+        margin-bottom: 1rem; /* Space between dd elements */
+    }
+</style>

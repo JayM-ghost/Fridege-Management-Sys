@@ -1,0 +1,123 @@
+﻿@model IEnumerable<Report>
+@using Ont3010_Project_YA2024.Models.CustomerReport
+@using System.Security.Claims
+
+
+@{
+    ViewData["Title"] = "Completed Reports";
+    Layout = "~/Views/Shared/_FaultTechnicianLayout.cshtml";
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card shadow-lg p-4 mb-5 bg-white rounded">
+    <div class="card-header bg-white">
+        <h1 class="text-center mb-0 text-dark">Unassigned Fault Reports</h1>
+        </div>
+    <div class="card-body">
+        <form asp-action="AssignSelectedReports" method="post">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered mt-3">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Select</th>
+                            <th>Report ID</th>
+                            <th>Date Reported</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var report in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <input type="checkbox" name="SelectedReports" value="@report.ReportId" />
+                                </td>
+                                <td>@report.ReportId</td>
+                                <td>@report.DateReported.ToString("g")</td>
+                                <td>@report.FaultDescription</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success">Select Reports</button>
+                <a asp-action="AssignedReports" class="btn btn-secondary">View My Assigned Reports</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    h1 {
+        color: #000; /* Black color for the heading */
+        font-weight: bold; /* Bold text for emphasis */
+    }
+
+    .table-responsive {
+        margin-bottom: 20px; /* Space below the table */
+    }
+
+    .table {
+        margin-top: 20px; /* Space above the table */
+        border-radius: 0.5rem; /* Rounded corners for the table */
+        overflow: hidden; /* Ensures that rounded corners are visible */
+    }
+
+    .table th {
+        background-color: #007bff; /* Blue background for the header */
+        color: white; /* White text for the header */
+        text-align: center; /* Center text in header */
+    }
+
+    .table td {
+        vertical-align: middle; /* Vertically center text in cells */
+    }
+
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: #f9f9f9; /* Light gray for odd rows */
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #e9ecef; /* Light background on hover */
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end; /* Right-align the buttons */
+        gap: 10px; /* Adds space between buttons */
+        margin-top: 20px; /* Space above buttons */
+    }
+
+    .btn-success {
+        background-color: #28a745; /* Green color */
+        border-color: #28a745;
+    }
+
+    .btn-success:hover {
+        background-color: #218838; /* Darker green on hover */
+        border-color: #1e7e34;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d; /* Gray color */
+        border-color: #6c757d;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268; /* Darker gray on hover */
+        border-color: #545b62;
+    }
+
+    .card {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Soft shadow */
+    }
+    </style>
+    
